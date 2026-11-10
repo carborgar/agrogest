@@ -1,27 +1,14 @@
 Django~=5.2.19
-django-filter~=26.1
 django-bootstrap5~=26.3
-django-widget-tweaks~=1.5.0
 python-dotenv
 dj-database-url
 psycopg2-binary
 gunicorn
 uvicorn
-django-mathfilters
 sentry-sdk[django]
-django-debug-toolbar
 django-storages[s3]
 boto3
 django-watchman
 resend
 openpyxl
 certifi
-
-# Dependencies for testing
-pytest
-pytest-django
-pytest-html
-pytest-cov
-pytest-xdist
-pytest-sugar
-factory-boy

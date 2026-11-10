@@ -1,0 +1,13 @@
+# Dependencias solo para desarrollo y tests (no se instalan en producción).
+# Instalar con: pip install -r requirements-dev.txt
+-r requirements.txt
+
+django-debug-toolbar~=8.0
+
+pytest
+pytest-django
+pytest-html
+pytest-cov
+pytest-xdist
+pytest-sugar
+factory-boy
