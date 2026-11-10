@@ -143,7 +143,6 @@ TIME_ZONE = 'UTC'
 # Zona de las explotaciones: solo para el «hoy» del formulario de tratamiento (ver farm/timeutils.py)
 FARM_TIME_ZONE = 'Europe/Madrid'
 
-USE_L10N = True
 USE_I18N = True
 DATE_INPUT_FORMATS = ('%d/%m/%Y',)
 DATE_FORMAT = 'd/m/Y'
@@ -173,6 +172,17 @@ STORAGES = {
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# JS de Bootstrap fijado a la misma versión que el CSS compilado (npm bootstrap 5.3.3, ver package-lock.json).
+# django-bootstrap5 trae su propia versión por defecto, que cambia al actualizar el paquete;
+# si se sube Bootstrap, hay que actualizar a la vez el CSS (npm run build:css) y esta URL.
+BOOTSTRAP5 = {
+    "javascript_url": {
+        "url": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
+        "integrity": "sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz",
+        "crossorigin": "anonymous",
+    },
+}
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = ''
