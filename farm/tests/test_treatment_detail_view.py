@@ -41,7 +41,8 @@ class TestTreatmentDetailView:
         assert response.context['tone'] == 1
         assert 'Marcar como hecho' in html
         assert 'dt-label">Mojado' in html and 'dt-label">Máquina' in html
-        assert 'dtLoadLast' in html  # selector Llena / Última en móvil
+        # Las dos recetas: las cubas llenas (×N) y la última
+        assert '1 cuba llena' in html and '1 cuba de ' in html
         assert html.index('Preparación') < html.index('Costes')
 
     def test_completed_shows_costs_first_and_no_finish_button(self, setup):
@@ -68,7 +69,7 @@ class TestTreatmentDetailView:
         assert response.context['load_info'] is None
         assert 'dt-label">Mojado' not in html
         assert 'dt-label">Máquina' not in html
-        assert 'Cuba llena' not in html and 'dtLoad' not in html
+        assert 'dt-load' not in html
         assert 'Fertirrigación: cantidades para toda la parcela' in html
 
     def test_spraying_without_machine_explains_missing_loads(self, setup):
@@ -80,9 +81,9 @@ class TestTreatmentDetailView:
 
         assert response.context['load_info'] is None
         assert 'no se pueden calcular las cubas' in html
-        assert 'Cuba llena' not in html
+        assert 'dt-load' not in html
 
-    def test_single_partial_load_has_no_selector(self, setup):
+    def test_single_partial_load_is_a_single_recipe(self, setup):
         client, org, field = setup
         machine = MachineFactory(organization=org, capacity=5000)  # 2,2 ha × 1000 L = 2200 L < 1 cuba
         t = SprayingTreatmentFactory(organization=org, field=field, machine=machine, water_per_ha=1000, date=_days(1))
@@ -91,8 +92,8 @@ class TestTreatmentDetailView:
         response, html = _html(client, t)
 
         assert response.context['load_info']['full_loads'] == 0
-        assert 'dtLoadLast' not in html
-        assert 'Una sola cuba de 2200 L' in html
+        assert 'cuba llena' not in html
+        assert 'Cuba única de 2200 L' in html
 
     def test_products_numbered_by_position(self, setup):
         client, org, field = setup

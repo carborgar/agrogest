@@ -1,0 +1,34 @@
+{% load custom_filters %}
+{# Inicio: lo más urgente, en la superficie oscura de instrumento. Sigue también en «Qué toca». #}
+{% with t=hero loads=hero.calculate_machine_loads g=hero.urgency_group %}
+<section aria-labelledby="hmHeroName" class="hm-hero">
+    <div class="hm-hero-top">
+        <span class="hm-hero-pill hm-hero-pill--{{ g }}">
+            <i aria-hidden="true" class="fa {% if g == 0 %}fa-triangle-exclamation{% else %}fa-clock{% endif %}"></i>{% if g == 0 %}Atrasado{% else %}Lo siguiente{% endif %} · {{ t.date|relative_days }}
+        </span>
+        <span class="hm-hero-when">{{ t.date|date:"D j b"|capfirst }}</span>
+    </div>
+    <div>
+        <h2 class="hm-hero-name" id="hmHeroName"><a href="{% url 'treatment-detail' t.id %}">{{ t.name }}</a></h2>
+        <div class="hm-hero-sub">
+            <span><i aria-hidden="true" class="fa fa-{{ t|treatment_type_icon }} me-1"></i>{{ t.get_type_display }}</span>
+            <span>· {{ t.field.name }} · {{ t.effective_area }} ha</span>
+        </div>
+    </div>
+    <dl class="hm-hero-facts">
+        {% if loads %}
+        <div><dt>{% if loads.full_loads and loads.partial_load %}{{ loads.full_loads }} llena{{ loads.full_loads|pluralize }} + 1 de {{ loads.partial_water|floatformat:"0" }} L{% elif loads.full_loads %}llena{{ loads.full_loads|pluralize }}{% else %}de {{ loads.partial_water|floatformat:"0" }} L{% endif %}</dt>
+            <dd>{{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}</dd></div>
+        <div><dt>de agua</dt><dd>{{ loads.total_water|floatformat:"0" }} L</dd></div>
+        {% else %}
+        <div><dt>productos</dt><dd>{{ t.treatmentproduct_set.all|length }}</dd></div>
+        {% endif %}
+        <div><dt>coste previsto</dt><dd>{{ t|treatment_total_cost|floatformat:"2" }} €</dd></div>
+    </dl>
+    <p class="hm-hero-wx m-0" hidden id="hmHeroWx"></p>
+    <div class="hm-hero-act">
+        <a class="btn btn-light" href="{% url 'treatment-detail' t.id %}">Ver preparación</a>
+        <button class="btn btn-glass" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i>Hecho</button>
+    </div>
+</section>
+{% endwith %}

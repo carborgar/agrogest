@@ -135,7 +135,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     const tabs = Array.from(document.querySelectorAll('#periodTabs .tl-tab'));
     const states = { loading: $('costsLoading'), empty: $('costsEmpty'), error: $('costsError'), body };
 
-    // Colores de las series: variables --cs-* de treatment-styles.css (la paleta de la app)
+    // Colores de las series: variables --cs-* de ag-base.css (la paleta de la app)
     const css = getComputedStyle(document.documentElement);
     const SERIES = [1, 2, 3, 4, 5, 6].map(i => css.getPropertyValue('--cs-' + i).trim() || '#2E7D32');
     const OTHER = css.getPropertyValue('--cs-other').trim() || '#7A8577';

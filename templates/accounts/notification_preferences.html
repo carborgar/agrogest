@@ -24,7 +24,7 @@
 
             <fieldset aria-describedby="tcc_hint" class="tf-card">
                 <legend class="tf-h2">Nuevo tratamiento</legend>
-                <span class="tf-hint" id="tcc_hint">Recibir notificación cuando se cree un nuevo tratamiento</span>
+                <span class="tf-hint d-block mb-2" id="tcc_hint">Recibir notificación cuando se cree un nuevo tratamiento</span>
                 <div class="tf-seg">
                     <input autocomplete="off" class="tf-sr" id="tcc_none" name="treatment_created_channel" type="radio" value="none"{% if created_channel == 'none' %} checked{% endif %}>
                     <label class="tf-seg-btn" for="tcc_none">Ninguna</label>
@@ -39,7 +39,7 @@
 
             <fieldset aria-describedby="tfc_hint" class="tf-card">
                 <legend class="tf-h2">Tratamiento finalizado</legend>
-                <span class="tf-hint" id="tfc_hint">Recibir notificación cuando se finalice un tratamiento</span>
+                <span class="tf-hint d-block mb-2" id="tfc_hint">Recibir notificación cuando se finalice un tratamiento</span>
                 <div class="tf-seg">
                     <input autocomplete="off" class="tf-sr" id="tfc_none" name="treatment_finished_channel" type="radio" value="none"{% if finished_channel == 'none' %} checked{% endif %}>
                     <label class="tf-seg-btn" for="tfc_none">Ninguna</label>

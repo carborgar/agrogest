@@ -345,8 +345,7 @@
         // ── Alta rápida de tipo: sin salir del formulario (se pierde lo escrito si se navega) ──
         const typeSelect = $('{{ form.product_type.id_for_label }}');
         $('pfNewType').addEventListener('click', () => {
-            Swal.fire({
-                target: '#swal-container',
+            AgDialog.fire({
                 title: 'Nuevo tipo de producto',
                 input: 'text',
                 inputLabel: 'Nombre',
@@ -354,13 +353,11 @@
                 showCancelButton: true,
                 confirmButtonText: 'Crear',
                 cancelButtonText: 'Cancelar',
-                confirmButtonColor: '#2E7D32',
-                heightAuto: false,
                 showLoaderOnConfirm: true,
-                allowOutsideClick: () => !Swal.isLoading(),
+                allowOutsideClick: () => !AgDialog.isLoading(),
                 preConfirm: async (typeName) => {
                     typeName = (typeName || '').trim();
-                    if (!typeName) { Swal.showValidationMessage('Escribe un nombre'); return false; }
+                    if (!typeName) { AgDialog.showValidationMessage('Escribe un nombre'); return false; }
                     const body = new FormData();
                     body.append('name', typeName);
                     body.append('csrfmiddlewaretoken', form.querySelector('[name=csrfmiddlewaretoken]').value);
@@ -369,10 +366,10 @@
                             method: 'POST', body, headers: {'X-Requested-With': 'XMLHttpRequest'}
                         });
                         const data = await r.json();
-                        if (!r.ok) { Swal.showValidationMessage((data.errors || ['No se pudo crear el tipo']).join(' ')); return false; }
+                        if (!r.ok) { AgDialog.showValidationMessage((data.errors || ['No se pudo crear el tipo']).join(' ')); return false; }
                         return data;
                     } catch (err) {
-                        Swal.showValidationMessage('No se pudo crear el tipo. Inténtalo de nuevo.');
+                        AgDialog.showValidationMessage('No se pudo crear el tipo. Inténtalo de nuevo.');
                         return false;
                     }
                 }

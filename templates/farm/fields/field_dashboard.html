@@ -25,8 +25,15 @@
     {% endfor %}
 </nav>
 
-{# Desktop (xl): Qué toca a la izquierda; a la derecha producto y hecho últimamente, y debajo el tiempo a todo el ancho (así caben más horas). Debajo de xl se apilan; en móvil lo hecho va arriba (order-first) para que no quede enterrado #}
-<div class="hm-layout{% if not show_weather %} hm-layout--no-wx{% endif %}">
+{% comment %}
+Escritorio (xl): lo más urgente y el tiempo arriba; debajo «Qué toca» a la izquierda y, a la derecha, producto y hecho últimamente.
+Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» justo después (order-first) para que no quede enterrado.
+{% endcomment %}
+<div class="hm-layout{% if not show_weather %} hm-layout--no-wx{% endif %}{% if not hero %} hm-layout--no-hero{% endif %}">
+
+    {% if hero %}
+    <div class="hm-a-hero">{% include "farm/fields/_dashboard_hero.html" %}</div>
+    {% endif %}
 
     {# ── Qué toca ── #}
     <div class="hm-a-todo">
@@ -249,8 +256,21 @@
             </section>`;
         };
 
+        // La línea del tiempo del bloque urgente: si hoy hay horas buenas en algún municipio, desde cuándo
+        const heroWx = document.getElementById('hmHeroWx');
+        const heroLine = (munis) => {
+            if (!heroWx) return;
+            const wins = munis.flatMap(m => m.daily.filter(d => LABELS[d.date] === 'Hoy')
+                .flatMap(d => AgroWeather.okWindows(AgroWeather.upcomingHours(d, now))));
+            heroWx.innerHTML = wins.length
+                ? `<i aria-hidden="true" class="fa fa-cloud-sun"></i><span>Hoy se puede tratar <b>${wins.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</b></span>`
+                : '<i aria-hidden="true" class="fa fa-wind"></i><span>Hoy no quedan horas buenas para tratar</span>';
+            heroWx.hidden = false;
+        };
+
         AgroWeather.load(box.dataset.url)
             .then(data => {
+                heroLine(data.municipalities || []);
                 const html = (data.municipalities || []).map(card).join('');
                 box.innerHTML = html || failCard(
                     data.errors && data.errors.length ? data.errors[0].reason : 'No hay previsión para hoy ni mañana.');

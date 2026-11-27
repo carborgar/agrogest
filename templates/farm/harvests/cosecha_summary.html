@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 %}
 
 {% block header %}Cosechas{% endblock %}
 {% block sub_header %}<span class="d-none d-md-inline">Kilos recogidos, ingresos y rendimiento por parcela.</span>{% endblock %}
@@ -205,7 +204,7 @@
         {% if page_obj.has_other_pages %}
         <p class="text-muted pt-2 mb-0 small">Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ harvest_count }} registros</p>
         {% with request.GET.urlencode as querystring %}
-        <nav class="mt-3" aria-label="Paginación">{% bootstrap_pagination page_obj pages_to_show="5" extra="&"|add:querystring %}</nav>
+        {% include "ag/_pagination.html" with page=page_obj querystring=querystring %}
         {% endwith %}
         {% endif %}
     </div>

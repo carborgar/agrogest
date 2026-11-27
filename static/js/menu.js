@@ -47,11 +47,10 @@ document.addEventListener('DOMContentLoaded', function () {
     syncTooltips(htmlEl.classList.contains('sidebar-collapsed'));
 
     // ── 2. Plegado automático por debajo de xl ────────────────────────────
-    // Por debajo del breakpoint xl de Bootstrap el lateral va siempre plegado
+    // Por debajo de 1200 px el lateral va siempre plegado
     // (el script de <head> lo aplica antes de pintar). Desde xl manda la
     // preferencia guardada en la cookie. El botón solo se ve desde xl.
-    const xl = getComputedStyle(htmlEl).getPropertyValue('--bs-breakpoint-xl').trim() || '1200px';
-    const wide = window.matchMedia('(min-width: ' + xl + ')');
+    const wide = window.matchMedia('(min-width: 1200px)');
 
     function savedCollapsed() {
         return document.cookie.split('; ').includes(COOKIE_KEY + '=true');

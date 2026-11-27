@@ -1,5 +1,4 @@
 Django~=5.2.19
-django-bootstrap5~=26.3
 python-dotenv
 dj-database-url
 psycopg2-binary

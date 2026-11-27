@@ -2,19 +2,16 @@
 
 Antes de cada `git push`, ejecutar en orden:
 
-## 1. Compilar SCSS
-```bash
-npx sass scss/custom-bootstrap.scss static/css/custom-bootstrap.min.css --style=compressed
-```
+El CSS es propio y no se compila (static/css/ag-*.css); no hay paso de SCSS.
 
-## 2. Recopilar estáticos
+## 1. Recopilar estáticos
 ```bash
 python3 manage.py collectstatic --noinput
 ```
 
-## 3. Commitear los assets generados
+## 2. Commitear los assets generados
 ```bash
-git add staticfiles static/css/custom-bootstrap.min.css
+git add staticfiles
 git commit -m "build assets"
 git push
 ```

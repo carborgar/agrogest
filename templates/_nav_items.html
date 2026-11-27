@@ -1,23 +1,12 @@
-{# ─── Partial: ítems del lateral de escritorio ─────────────────────────────── #}
-{# Las entradas y su orden salen de farm/navigation.py (nav_groups), igual que   #}
-{# la barra inferior y la hoja «Más» del móvil (menu.html).                      #}
-{# Notificaciones y Preferencias van en el menú del usuario, al pie del lateral. #}
-
+{# Ítems del lateral de escritorio. Notificaciones y Preferencias van en el menú del usuario, al pie. #}
 {% for group in nav_groups %}
 <div class="nav-section">
-    {% if group.title %}
-    <div class="nav-title"><span class="nav-link-text">{{ group.title }}</span></div>
-    {% endif %}
-    <ul class="nav flex-column">
-        {% for item in group.items %}
-        <li class="nav-item">
-            <a class="nav-link {% if item.active %}active{% endif %}" href="{{ item.url }}"
-               data-label="{{ item.label }}" {% if item.active %}aria-current="page"{% endif %}>
-                <i aria-hidden="true" class="{{ item.icon }}"></i>
-                <span class="nav-link-text">{{ item.label }}</span>
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
+    {% if group.title %}<div class="nav-title"><span class="nav-link-text">{{ group.title }}</span></div>{% endif %}
+    {% for item in group.items %}
+    <a class="nav-link {% if item.active %}active{% endif %}" data-label="{{ item.label }}" href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}>
+        <i aria-hidden="true" class="{{ item.icon }} fa-fw"></i>
+        <span class="nav-link-text">{{ item.label }}</span>
+    </a>
+    {% endfor %}
 </div>
 {% endfor %}

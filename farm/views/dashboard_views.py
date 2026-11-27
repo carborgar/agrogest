@@ -91,6 +91,9 @@ class FieldDashboardView(BaseSecureViewMixin, ListView):
                         f'&date_to={upcoming_limit.isoformat()}')
         context['groups'] = groups
         context['has_work'] = any(g['total'] for g in groups)
+        # Lo más urgente (el primer atrasado o, si no hay, el primero de los próximos 7 días) va
+        # destacado arriba; sigue también en su grupo de «Qué toca»
+        context['hero'] = next((g['treatments'][0] for g in groups[:2] if g['treatments']), None)
         # Chips: uno por grupo de «Qué toca», con su mismo total y su mismo enlace. El tercero no
         # acumula los 7 primeros días: si lo hiciera, sin nada entre el día 8 y el 15 los dos
         # chips de próximos mostraban el mismo número. «En 8–15 días» y no «Del día 8 al 15»,

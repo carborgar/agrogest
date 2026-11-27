@@ -67,7 +67,7 @@
             if (this.dataset.submitting) return;
             lock(this, null);
             if (typeof window.showLoading === 'function'
-                && !(window.Swal && window.Swal.isVisible())) {
+                && !(window.AgDialog && window.AgDialog.isVisible())) {
                 window.showLoading('Procesando...');
             }
         }
@@ -78,6 +78,6 @@
     window.addEventListener('pageshow', function (e) {
         if (!e.persisted) return;
         document.querySelectorAll('form[data-submitting]').forEach(unlock);
-        if (window.Swal && window.Swal.isVisible()) window.Swal.close();
+        if (window.AgDialog && window.AgDialog.isVisible()) window.AgDialog.close();
     });
 })();

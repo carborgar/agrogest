@@ -85,5 +85,5 @@ class TestNavigation:
         collapse = html[html.index('sidebar-collapse-section'):]
         assert 'd-xl-block' in collapse[:collapse.index('>')]  # botón de plegar solo desde xl
         # Notificaciones va en el menú del usuario, no entre las secciones del lateral
-        sidebar = html[html.index('desktop-menu-nav-container'):html.index('sidebar-collapse-section')]
+        sidebar = html[html.index('nav-container'):html.index('sidebar-collapse-section')]
         assert reverse('accounts:notification-inbox') not in sidebar
