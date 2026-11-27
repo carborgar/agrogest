@@ -19,10 +19,10 @@
     </div>
 
     <div class="dropdown user-menu">
-        <button aria-expanded="false" class="user-profile" data-bs-toggle="dropdown" type="button">
+        <button aria-expanded="false" aria-label="Cuenta de {{ user.first_name|default:user.username }}{% if unread_notifications_count %}, {{ unread_notifications_count }} notificaciones sin leer{% endif %}" class="user-profile" data-bs-toggle="dropdown" type="button">
             <span class="user-avatar">
-                {{ user.first_name|default:user.username|slice:":1"|upper }}
-                {% if unread_notifications_count %}<span class="user-avatar-badge" aria-label="{{ unread_notifications_count }} notificaciones sin leer">{{ unread_notifications_count }}</span>{% endif %}
+                <span aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                {% if unread_notifications_count %}<span aria-hidden="true" class="user-avatar-badge">{{ unread_notifications_count }}</span>{% endif %}
             </span>
             <span class="user-info nav-link-text">{{ user.first_name|default:user.username }}</span>
             <i aria-hidden="true" class="fas fa-ellipsis user-ellipsis nav-link-text"></i>

@@ -20,7 +20,7 @@
     const PURPLE = '#8338EC';
     const ORANGE = '#FB5607';
     const DOUGHNUT_PALETTE = [GREEN, TEAL, LIME, ACCENT, BLUE, PURPLE, ORANGE, '#FF006E', '#FFBE0B', '#8ECAE6'];
-    const FONT = "'Inter', 'Segoe UI', sans-serif";
+    const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";   // la misma pila de sistema que --f
     const TEXT = '#6c757d';
 
     function plural(n, singular, pluralForm) {

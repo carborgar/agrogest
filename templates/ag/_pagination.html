@@ -4,7 +4,7 @@
 <nav aria-label="Paginación" class="mt-3">
     <ul class="pagination justify-content-center">
         <li class="page-item {% if not page.has_previous %}disabled{% endif %}">
-            <a aria-label="Anterior" class="page-link" href="{% if page.has_previous %}?page={{ page.previous_page_number }}{% if qs %}&amp;{{ qs }}{% endif %}{% else %}#{% endif %}"><i aria-hidden="true" class="fa fa-chevron-left"></i></a>
+            {% if page.has_previous %}<a aria-label="Anterior" class="page-link" href="?page={{ page.previous_page_number }}{% if qs %}&amp;{{ qs }}{% endif %}"><i aria-hidden="true" class="fa fa-chevron-left"></i></a>{% else %}<span aria-disabled="true" aria-label="Anterior" class="page-link"><i aria-hidden="true" class="fa fa-chevron-left"></i></span>{% endif %}
         </li>
         {% for n in page|page_window:5 %}
         {% if n %}
@@ -16,7 +16,7 @@
         {% endif %}
         {% endfor %}
         <li class="page-item {% if not page.has_next %}disabled{% endif %}">
-            <a aria-label="Siguiente" class="page-link" href="{% if page.has_next %}?page={{ page.next_page_number }}{% if qs %}&amp;{{ qs }}{% endif %}{% else %}#{% endif %}"><i aria-hidden="true" class="fa fa-chevron-right"></i></a>
+            {% if page.has_next %}<a aria-label="Siguiente" class="page-link" href="?page={{ page.next_page_number }}{% if qs %}&amp;{{ qs }}{% endif %}"><i aria-hidden="true" class="fa fa-chevron-right"></i></a>{% else %}<span aria-disabled="true" aria-label="Siguiente" class="page-link"><i aria-hidden="true" class="fa fa-chevron-right"></i></span>{% endif %}
         </li>
     </ul>
 </nav>

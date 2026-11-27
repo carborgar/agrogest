@@ -214,7 +214,9 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 
 /* Barra de acciones del detalle: en móvil flota abajo (encima de la barra de pestañas); en escritorio va en la cabecera */
 @media (max-width: 767.98px) {
-    .dt-actions { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-space) - 2px); z-index: 1029; display: flex; gap: 8px; padding: 8px; border-radius: 22px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--e2); }
+    .dt-actions { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-space) - 2px); z-index: 1029; display: flex; gap: 8px; padding: 8px; border-radius: 22px; box-shadow: var(--e2); isolation: isolate; }
+    /* El cristal va en un pseudoelemento: un backdrop-filter en la barra la haría contenedora de la hoja ⋮ (fixed) */
+    .dt-actions::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
     .dt-actions .btn { min-height: 48px; font-weight: 600; }
     .dt-actions .btn-group { width: 100%; }
     .dt-actions .btn-group > .btn:first-child { flex: 1 1 auto; }
@@ -507,8 +509,8 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-hero-name { margin: 0; font: 700 1.75rem/1.1 var(--f-d); letter-spacing: -.025em; color: #fff; }
 .hm-hero-name a { color: inherit; }
 .hm-hero-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: .95rem; color: #C7C7CC; }
-.hm-hero-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 20px; margin: 0; }
-.hm-hero-facts > div { display: flex; flex-direction: column; gap: 3px; }
+.hm-hero-facts { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0; }
+.hm-hero-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .hm-hero-facts dt { order: 2; font-size: .8rem; font-weight: 400; color: #A1A1A6; }
 .hm-hero-facts dd { margin: 0; font: 600 1.3rem/1.1 var(--f-r); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hm-hero-wx { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #E5E5EA; font-size: .92rem; }
@@ -978,11 +980,27 @@ button.cal-row:hover { background: var(--surface2); }
 .fc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
 .fc-toolbar-chunk { display: flex; align-items: center; gap: .5rem; }
 .fc-toolbar-title { color: var(--ink); font: 700 1.25rem var(--f-d); letter-spacing: -.02em; }
-.fc .fc-button { min-height: 40px; padding: .3rem .8rem; border-radius: 10px; font-size: .9rem; font-weight: 600; text-transform: capitalize; }
-.fc .fc-button-primary { background-color: var(--fill) !important; border-color: transparent !important; color: var(--ink) !important; box-shadow: none !important; }
-.fc .fc-button-primary:hover { background-color: rgba(120, 120, 128, .22) !important; }
-.fc .fc-button-primary.fc-button-active, .fc .fc-button-primary:active { background-color: var(--ink) !important; color: #fff !important; }
+/* Botones de la barra: con themeSystem 'bootstrap5' FullCalendar pinta .btn.btn-primary (+ .active), no .fc-button-primary */
+.fc .fc-toolbar .btn { min-height: 40px; padding: .3rem .8rem; border-radius: 10px; background-color: var(--fill); border-color: transparent; color: var(--ink); box-shadow: none; font-size: .9rem; font-weight: 600; text-transform: capitalize; }
+.fc .fc-toolbar .btn:hover { background-color: rgba(120, 120, 128, .22); color: var(--ink); }
+.fc .fc-toolbar .btn.active, .fc .fc-toolbar .btn:active { background-color: var(--ink); color: #fff; }
+.fc .fc-toolbar .btn:disabled { opacity: .5; }
 .fc .fc-scrollgrid { border-radius: var(--r-card); overflow: hidden; }
+/* Eventos por estado: fondo claro + texto del mismo tono */
+.fc-event { padding: .15rem .4rem; border: 0; border-radius: 6px; font-size: .8rem; cursor: pointer; }
+.fc-event.treatment-pending { background-color: var(--orange-bg); color: var(--orange) !important; }
+.fc-event.treatment-delayed { background-color: var(--red-bg); color: var(--red) !important; }
+.fc-event.treatment-completed { background-color: var(--green-bg); color: var(--green) !important; }
+.fc-list-event.fc-event { background-color: transparent; color: var(--ink) !important; }
+.fc-list-event.treatment-pending .fc-list-event-dot { border-color: var(--orange); }
+.fc-list-event.treatment-delayed .fc-list-event-dot { border-color: var(--red); }
+.fc-list-event.treatment-completed .fc-list-event-dot { border-color: var(--green); }
+/* Evento compacto: icono + nombre + parcela en una línea */
+.fc-ev-line { display: flex; align-items: baseline; gap: .3rem; overflow: hidden; white-space: nowrap; }
+.fc-ev-icon { flex-shrink: 0; font-size: .7em; }
+.fc-ev-title { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.fc-ev-field { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .9em; opacity: .85; }
+.fc .fc-more-link { color: var(--ink3); font-size: .75rem; font-weight: 600; }
 
 /* ════════ ESTADÍSTICAS (st-*) ════════ */
 .st-toolbar .tl-tabs { flex: 1 1 0; }

@@ -17,6 +17,7 @@
     };
     let current = null;   // {dlg, resolve, opts, loading}
     let toastEl = null;
+    let seq = 0;          // ids únicos: el diálogo que se cierra sigue en el DOM durante la animación
 
     const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
     const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -32,13 +33,14 @@
     }
 
     function toast(opts) {
-        if (toastEl) { clearTimeout(toastEl._timer); toastEl.remove(); }
+        if (toastEl) toastEl._end(false);   // el aviso sustituido también resuelve su promesa
         return new Promise(resolve => {
             const [icon, tone] = ICONS[opts.icon] || ICONS.info;
             const t = el('div', `ag-toast ag-toast--${tone}`);
             t.setAttribute('role', opts.icon === 'error' ? 'alert' : 'status');
-            t.innerHTML = `<i aria-hidden="true" class="fa ${icon}"></i><span>${esc(opts.title || '')}</span>`;
+            t.innerHTML = `<i aria-hidden="true" class="fa ${icon}"></i><span></span>`;
             const end = (isConfirmed) => { clearTimeout(t._timer); t.classList.add('is-closing'); setTimeout(() => t.remove(), 160); if (toastEl === t) toastEl = null; resolve({isConfirmed, isDismissed: !isConfirmed}); };
+            t._end = end;
             if (opts.showConfirmButton) {
                 const b = el('button', 'ag-toast-btn', esc(opts.confirmButtonText || 'Aceptar'));
                 b.type = 'button';
@@ -47,6 +49,8 @@
             }
             document.body.appendChild(t);
             toastEl = t;
+            // El texto se pone después de insertar la región viva para que los lectores de pantalla lo anuncien
+            setTimeout(() => { t.querySelector('span').textContent = opts.title || ''; }, 50);
             if (opts.timer) t._timer = setTimeout(() => end(false), opts.timer);
         });
     }
@@ -63,12 +67,13 @@
                 const [icon, tone] = ICONS[opts.icon];
                 box.appendChild(el('div', `ag-dialog-icon ag-dialog-icon--${tone}`, `<i aria-hidden="true" class="fa ${icon}"></i>`));
             }
-            if (opts.title) { const h = el('h2', 'ag-dialog-title', esc(opts.title)); h.id = 'agDialogTitle'; box.appendChild(h); dlg.setAttribute('aria-labelledby', 'agDialogTitle'); }
+            const uid = ++seq;
+            if (opts.title) { const h = el('h2', 'ag-dialog-title', esc(opts.title)); h.id = `agDialogTitle${uid}`; box.appendChild(h); dlg.setAttribute('aria-labelledby', h.id); }
             const body = el('div', 'ag-dialog-body');
             if (opts.html) body.innerHTML = opts.html; else if (opts.text) body.textContent = opts.text;
             let input = null;
             if (opts.input) {
-                const id = 'agDialogInput';
+                const id = `agDialogInput${uid}`;
                 if (opts.inputLabel) { const l = el('label', 'form-label', esc(opts.inputLabel)); l.htmlFor = id; body.appendChild(l); }
                 input = el('input', 'form-control');
                 input.type = opts.input; input.id = id;
@@ -106,7 +111,11 @@
                 if (typeof opts.preConfirm === 'function') {
                     setLoading(true);
                     let r;
-                    try { r = await opts.preConfirm(input ? input.value : undefined); } finally { setLoading(false); }
+                    try {
+                        r = await opts.preConfirm(input ? input.value : undefined);
+                    } catch (err) {
+                        AgDialog.showValidationMessage(err?.message || 'Ha habido un error. Inténtalo de nuevo.');
+                    } finally { setLoading(false); }
                     if (r === false || !msg.hidden) return;
                     if (r !== undefined) value = r;
                 }
@@ -116,6 +125,13 @@
                 e.preventDefault();
                 if (opts.allowEscapeKey === false || current?.loading) return;
                 finish({isConfirmed: false, isDismissed: true});
+            });
+            // Si el navegador cierra el <dialog> por su cuenta (Esc repetido en Chrome), no dejar el estado colgado
+            dlg.addEventListener('close', () => {
+                if (current?.dlg !== dlg) return;
+                current = null;
+                dlg.remove();
+                resolve({isConfirmed: false, isDismissed: true});
             });
             dlg.addEventListener('click', (e) => {
                 if (e.target !== dlg) return;   // clic fuera de la caja

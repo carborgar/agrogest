@@ -15,10 +15,11 @@ def page_window(page, size=5):
     start = max(1, min(current - half, total - size + 1))
     end = min(total, start + size - 1)
     pages = list(range(start, end + 1))
+    # Un hueco de una sola página se muestra como esa página: «1 2 3», no «1 … 3»
     if start > 1:
-        pages = [1] + ([None] if start > 2 else []) + pages
+        pages = [1] + ([None] if start > 3 else list(range(2, start))) + pages
     if end < total:
-        pages = pages + ([None] if end < total - 1 else []) + [total]
+        pages = pages + ([None] if end < total - 2 else list(range(end + 1, total))) + [total]
     return pages
 
 

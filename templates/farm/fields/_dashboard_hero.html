@@ -25,7 +25,7 @@
         {% endif %}
         <div><dt>coste previsto</dt><dd>{{ t|treatment_total_cost|floatformat:"2" }} €</dd></div>
     </dl>
-    <p class="hm-hero-wx m-0" hidden id="hmHeroWx"></p>
+    <p class="hm-hero-wx m-0" data-field="{{ t.field_id }}" hidden id="hmHeroWx"></p>
     <div class="hm-hero-act">
         <a class="btn btn-light" href="{% url 'treatment-detail' t.id %}">Ver preparación</a>
         <button class="btn btn-glass" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i>Hecho</button>

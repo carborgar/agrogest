@@ -13,7 +13,7 @@ Preparación: qué echar en cada cuba, en el orden de `position`.
             aria-expanded="false" aria-controls="dtPrepBody">
         <span>
             <span class="dt-card-title">Preparación</span>
-            {% if load_info %}<span class="dt-card-hint">{% if show_full %}{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }} de {{ treatment.machine.capacity }} L{% if show_last %} + {{ load_info.partial_water }} L{% endif %}{% else %}1 cuba de {{ load_info.partial_water }} L{% endif %}</span>{% endif %}
+            {% if show_full or show_last %}<span class="dt-card-hint">{% if show_full %}{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }} de {{ treatment.machine.capacity }} L{% if show_last %} + {{ load_info.partial_water }} L{% endif %}{% else %}1 cuba de {{ load_info.partial_water }} L{% endif %}</span>{% endif %}
         </span>
         <i class="fa fa-chevron-down" aria-hidden="true"></i>
     </button>
@@ -60,7 +60,7 @@ Preparación: qué echar en cada cuba, en el orden de `position`.
                     <td>{{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</td>
                     {% if show_full %}<td class="dt-col-full dt-qty text-end">{{ p.get_dose_per_load|floatformat:"2" }} {{ p.total_dose_unit }}</td>{% endif %}
                     {% if show_last %}<td class="dt-col-last dt-qty text-end">{{ p|partial_load_dose|floatformat:"2" }} {{ p.total_dose_unit }}</td>{% endif %}
-                    <td class="text-end {% if not load_info %}dt-qty{% else %}dt-muted{% endif %}">{{ p.total_dose|floatformat:"2" }} {{ p.total_dose_unit }}</td>
+                    <td class="text-end {% if show_full or show_last %}dt-muted{% else %}dt-qty{% endif %}">{{ p.total_dose|floatformat:"2" }} {{ p.total_dose_unit }}</td>
                 </tr>
                 {% endfor %}
                 </tbody>
@@ -69,7 +69,7 @@ Preparación: qué echar en cada cuba, en el orden de `position`.
 
         {# ── Móvil: una tarjeta por receta. Haya las cubas que haya, solo hay dos: la de las llenas (×N) y la de la última ── #}
         <div class="d-md-none">
-            {% if load_info %}
+            {% if show_full or show_last %}
             {% if show_full %}
             <div class="dt-load">
                 <div class="dt-load-head">
@@ -77,15 +77,7 @@ Preparación: qué echar en cada cuba, en el orden de `position`.
                     <span><b>{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }} llena{{ load_info.full_loads|pluralize }}</b>
                         <small>Llenar con {{ treatment.machine.capacity }} L de agua{% if load_info.full_loads > 1 %} cada una{% endif %}</small></span>
                 </div>
-                <ul class="dt-list">
-                    {% for p in products %}
-                    <li>
-                        <span class="dt-num">{{ forloop.counter }}</span>
-                        <div class="dt-list-main"><b>{{ p.product.name }}</b><span>{{ p.product.product_type.name }} · {{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</span></div>
-                        <div class="dt-list-qty"><b>{{ p.get_dose_per_load|floatformat:"2" }}</b> <small>{{ p.total_dose_unit }}</small></div>
-                    </li>
-                    {% endfor %}
-                </ul>
+                {% include "farm/treatments/_detail_prep_list.html" with qty="full" %}
             </div>
             {% endif %}
             {% if show_last %}
@@ -95,27 +87,11 @@ Preparación: qué echar en cada cuba, en el orden de `position`.
                     <span><b>{% if show_full %}1 cuba de {{ load_info.partial_water }} L{% else %}Cuba única de {{ load_info.partial_water }} L{% endif %}</b>
                         <small>Llenar con {{ load_info.partial_water }} L de agua</small></span>
                 </div>
-                <ul class="dt-list">
-                    {% for p in products %}
-                    <li>
-                        <span class="dt-num">{{ forloop.counter }}</span>
-                        <div class="dt-list-main"><b>{{ p.product.name }}</b><span>{{ p.product.product_type.name }} · {{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</span></div>
-                        <div class="dt-list-qty"><b>{{ p|partial_load_dose|floatformat:"2" }}</b> <small>{{ p.total_dose_unit }}</small></div>
-                    </li>
-                    {% endfor %}
-                </ul>
+                {% include "farm/treatments/_detail_prep_list.html" with qty="last" %}
             </div>
             {% endif %}
             {% else %}
-            <ul class="dt-list">
-                {% for p in products %}
-                <li>
-                    <span class="dt-num">{{ forloop.counter }}</span>
-                    <div class="dt-list-main"><b>{{ p.product.name }}</b><span>{{ p.product.product_type.name }} · {{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</span></div>
-                    <div class="dt-list-qty"><b>{{ p.total_dose|floatformat:"2" }}</b> <small>{{ p.total_dose_unit }}</small></div>
-                </li>
-                {% endfor %}
-            </ul>
+            {% include "farm/treatments/_detail_prep_list.html" with qty="total" %}
             {% endif %}
         </div>
         {% endif %}

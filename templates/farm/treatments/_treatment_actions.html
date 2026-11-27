@@ -9,7 +9,7 @@
         AgDialog.fire({
             title: 'Finalizar tratamiento',
             html: `
-              <form id="finishForm_${treatmentId}" class="text-start">
+              <div id="finishForm_${treatmentId}" class="text-start">
                 <div class="mb-3">
                   <label for="finishDate_${treatmentId}" class="form-label">Fecha de finalización</label>
                   <input type="date" class="form-control" id="finishDate_${treatmentId}" required>
@@ -30,7 +30,7 @@
                              document.getElementById('finishWater_${treatmentId}').value = Math.round(this.value / ${fieldArea})">
                 </div>
                 ` : ''}
-              </form>
+              </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'Finalizar',

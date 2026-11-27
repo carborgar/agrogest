@@ -1,0 +1,11 @@
+{% load custom_filters %}
+{# Lista de productos de la preparación (móvil). qty: "full" (por cuba llena), "last" (última cuba) o "total". #}
+<ul class="dt-list">
+    {% for p in products %}
+    <li>
+        <span class="dt-num">{{ forloop.counter }}</span>
+        <div class="dt-list-main"><b>{{ p.product.name }}{% if p.total_overridden %} <i class="fa fa-pen-to-square text-warning" title="Dosis personalizada (sobrescrita a mano)"></i>{% endif %}</b><span>{{ p.product.product_type.name }} · {{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</span></div>
+        <div class="dt-list-qty"><b>{% if qty == "full" %}{{ p.get_dose_per_load|floatformat:"2" }}{% elif qty == "last" %}{{ p|partial_load_dose|floatformat:"2" }}{% else %}{{ p.total_dose|floatformat:"2" }}{% endif %}</b> <small>{{ p.total_dose_unit }}</small></div>
+    </li>
+    {% endfor %}
+</ul>

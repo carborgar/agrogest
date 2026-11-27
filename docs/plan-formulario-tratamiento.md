@@ -178,7 +178,7 @@ Sustituye `templates/farm/treatments/treatment_form.html` (hoy 1271 líneas con 
 - Sigue cargando `submit-guard.js` (prevención de envíos duplicados).
 - **Accesibilidad:** `label` en todos los campos, `aria-expanded` en desplegables y hojas, objetivos táctiles ≥ 44 px en móvil.
 - **Sin «Partir de uno anterior»** (descartado: ya existe Clonar) **y sin sugerencias de mojado.**
-- Estilos en `scss/custom-bootstrap.scss` con las variables existentes (`--primary` `#2E7D32`, Inter…). Recompila con `npm run build:css`.
+- Estilos en `static/css/ag-app.css` (familia `tf-*`) con los tokens de `ag-base.css`; CSS propio, sin compilación.
 
 ---
 

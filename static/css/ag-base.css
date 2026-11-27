@@ -188,7 +188,6 @@ b, strong { font-weight: 600; }
 .border-bottom { border-bottom: 1px solid var(--sep) !important; } .border-bottom-0 { border-bottom: 0 !important; }
 .border-start { border-left: 1px solid var(--sep) !important; } .border-end { border-right: 1px solid var(--sep) !important; } .border-end-0 { border-right: 0 !important; }
 .border-light { border-color: rgba(255, 255, 255, .5) !important; } .border-secondary { border-color: var(--sep-strong) !important; }
-.border-opacity-50 { --bo: .5; } .border-start-opacity-25 { --bo: .25; }
 .rounded-3 { border-radius: var(--r-ctl) !important; } .rounded-pill { border-radius: 999px !important; } .rounded-circle { border-radius: 50% !important; }
 .rounded-start { border-radius: var(--r-ctl) 0 0 var(--r-ctl) !important; } .rounded-end { border-radius: 0 var(--r-ctl) var(--r-ctl) 0 !important; }
 .shadow-sm { box-shadow: var(--e1) !important; } .shadow { box-shadow: var(--e2) !important; }
@@ -313,7 +312,8 @@ textarea.form-control { min-height: 88px; resize: vertical; }
 .dropdown-menu-end[data-bs-popper] { right: 0; left: auto; }
 .dropdown-item { display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 40px; padding: .45rem .7rem; border: 0; border-radius: 9px; background: transparent; color: var(--ink); text-align: left; white-space: nowrap; }
 .dropdown-item > i { width: 1.15rem; text-align: center; color: var(--ink3); }
-.dropdown-item:hover, .dropdown-item:focus-visible { background: var(--fill2); color: var(--ink); outline: none; }
+.dropdown-item:hover, .dropdown-item:focus-visible { background: var(--fill2); color: var(--ink); }
+.dropdown-item:focus-visible { outline: 2px solid var(--tint); outline-offset: -2px; }
 .dropdown-item.text-danger, .dropdown-item.text-danger > i { color: var(--red) !important; }
 .dropdown-item.active { background: var(--tint-bg); color: var(--tint); }
 .dropdown-item.disabled, .dropdown-item:disabled { opacity: .45; pointer-events: none; }

@@ -30,6 +30,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function syncTooltips(isCollapsed) {
+        if (sidebarCollapseBtn) {
+            const label = isCollapsed ? 'Desplegar menú' : 'Plegar menú';
+            sidebarCollapseBtn.title = label;
+            sidebarCollapseBtn.setAttribute('aria-expanded', String(!isCollapsed));
+            sidebarCollapseBtn.querySelector('.nav-link-text').textContent = label;
+        }
         if (!sidebar) return;
         sidebar.querySelectorAll('.nav-link[data-label]').forEach(function (link) {
             const tt = link._sidebarTooltip;

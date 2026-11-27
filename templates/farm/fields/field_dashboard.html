@@ -256,14 +256,18 @@ Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» 
             </section>`;
         };
 
-        // La línea del tiempo del bloque urgente: si hoy hay horas buenas en algún municipio, desde cuándo
+        // La línea del tiempo del bloque urgente: horas buenas de hoy en el municipio de su parcela.
+        // Si esa parcela no tiene previsión (sin contorno o fallo de AEMET), la línea no se muestra.
         const heroWx = document.getElementById('hmHeroWx');
         const heroLine = (munis) => {
             if (!heroWx) return;
-            const wins = munis.flatMap(m => m.daily.filter(d => LABELS[d.date] === 'Hoy')
-                .flatMap(d => AgroWeather.okWindows(AgroWeather.upcomingHours(d, now))));
+            const fieldId = Number(heroWx.dataset.field);
+            const muni = munis.find(m => m.fields.some(f => f.id === fieldId));
+            const today = muni && muni.daily.find(d => LABELS[d.date] === 'Hoy');
+            if (!today) return;
+            const wins = AgroWeather.okWindows(AgroWeather.upcomingHours(today, now));
             heroWx.innerHTML = wins.length
-                ? `<i aria-hidden="true" class="fa fa-cloud-sun"></i><span>Hoy se puede tratar <b>${wins.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</b></span>`
+                ? `<i aria-hidden="true" class="fa fa-cloud-sun"></i><span>Hoy se puede tratar en ${esc(muni.name)} <b>${wins.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</b></span>`
                 : '<i aria-hidden="true" class="fa fa-wind"></i><span>Hoy no quedan horas buenas para tratar</span>';
             heroWx.hidden = false;
         };

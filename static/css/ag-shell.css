@@ -11,7 +11,7 @@
 @media (min-width: 768px) {
     .sidebar-desktop {
         position: fixed; inset: 0 auto 0 0; z-index: 1030; display: flex; flex-direction: column; gap: 2px;
-        width: var(--side-w); padding: 14px 10px 10px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+        width: var(--side-w); padding: 14px 10px 10px;
         background: rgba(234, 234, 228, .86); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
         border-right: .5px solid var(--sep); transition: width .2s ease;
     }
@@ -21,7 +21,8 @@
 }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px 14px; color: var(--ink); font: 700 1.1rem var(--f-d); letter-spacing: -.02em; white-space: nowrap; }
 .brand:hover { color: var(--ink); }
-.nav-container { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.nav-container { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+/* El scroll va en .nav-container y no en el lateral: si no, el menú de usuario se recortaría con el lateral plegado */
 .nav-section + .nav-section { margin-top: 10px; }
 .nav-title { padding: 8px 12px 4px; font-size: .75rem; font-weight: 600; color: var(--ink3); white-space: nowrap; }
 .nav-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-size: .95rem; font-weight: 500; white-space: nowrap; text-align: left; }
@@ -35,7 +36,7 @@
 .user-profile:hover { background: rgba(0, 0, 0, .05); }
 .user-info { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--ink); }
 .user-ellipsis { color: var(--ink3); }
-.user-avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #8E978F; color: #fff; font-size: .85rem; font-weight: 700; }
+.user-avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #66706A; color: #fff; font-size: .85rem; font-weight: 700; }
 .user-avatar-badge { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #EAEAE4; }
 .user-menu .dropdown-menu { min-width: 15rem; }
 /* Plegado: solo iconos (con tooltip, en menu.js) */
