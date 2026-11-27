@@ -205,7 +205,7 @@
         {% if page_obj.has_other_pages %}
         <p class="text-muted pt-2 mb-0 small">Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ harvest_count }} registros</p>
         {% with request.GET.urlencode as querystring %}
-        <div class="mt-3">{% bootstrap_pagination page_obj pages_to_show="5" extra="&"|add:querystring %}</div>
+        <nav class="mt-3" aria-label="Paginación">{% bootstrap_pagination page_obj pages_to_show="5" extra="&"|add:querystring %}</nav>
         {% endwith %}
         {% endif %}
     </div>

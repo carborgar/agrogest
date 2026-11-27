@@ -21,4 +21,10 @@ git push
 
 ---
 
-> Las migraciones se ejecutan automáticamente al arrancar la app en Vercel (via `wsgi.py`), no hace falta hacerlas manualmente.
+> Las migraciones se aplican solas al llegar a `main`, con el workflow `.github/workflows/production-migrations.yml`. No hace falta lanzarlas a mano.
+
+## Dependencias en local
+```bash
+pip install -r requirements-dev.txt   # producción + debug-toolbar + tests
+```
+`requirements.txt` es solo lo que se instala en producción (Vercel).

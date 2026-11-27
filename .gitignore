@@ -89,8 +89,7 @@ test_report.html
 # Jupyter Notebook
 .ipynb_checkpoints
 
-# pyenv
-.python-version
+# pyenv: .python-version NO se ignora; fija la versión de Python con la que Vercel construye la app
 
 # celery
 celerybeat-schedule.*
