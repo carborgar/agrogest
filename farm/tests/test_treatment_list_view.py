@@ -235,3 +235,10 @@ class TestPeriodPresets:
 
         assert ctx['period_label'] is None
         assert not any(p['active'] for p in ctx['period_presets'])
+
+    def test_custom_range_text(self, setup):
+        client, *_ = setup
+
+        assert self._ctx(client, date_from='2026-03-01', date_to='2026-04-01')['period_display'] == '01/03/2026 – 01/04/2026'
+        assert self._ctx(client, date_from='2026-03-01', date_to='')['period_display'] == 'Desde 01/03/2026'
+        assert self._ctx(client, date_from='', date_to='2026-04-01')['period_display'] == 'Hasta 01/04/2026'

@@ -155,3 +155,24 @@ class TestTreatmentDetailView:
         assert hero.count('class="dt-cuba"') == 1 and '--lvl: 65%' in hero
         assert '<b>1 cuba llena</b> de 2000 L' in hero and '<b>+ 1 cuba</b> de 1300 L' in hero
         assert '1500 L/ha × 2.2 ha' in hero or '1500 L/ha × 2,2 ha' in hero
+
+    def test_work_sheet_with_many_loads_and_tiny_volume(self, setup):
+        client, org, field = setup
+        machine = MachineFactory(organization=org, capacity=100)   # 2,2 ha × 1000 L = 2200 L → 22 llenas
+        many = SprayingTreatmentFactory(organization=org, field=field, machine=machine, water_per_ha=1000, date=_days(2))
+        response, _ = _html(client, many)
+        assert len(response.context['cuba_icons']) == 12 and response.context['cuba_icons_more'] == 10
+
+        tiny_field = FieldFactory(organization=org, area=0.01)          # 10 L: ni cuba parcial
+        tiny = SprayingTreatmentFactory(organization=org, field=tiny_field, machine=machine, water_per_ha=1000, date=_days(2))
+        _, html = _html(client, tiny)
+        assert '<b>10 L</b> de caldo en total' in html
+
+    def test_fertigation_work_sheet_shows_area(self, setup):
+        client, org, field = setup
+        t = FertigationTreatmentFactory(organization=org, field=field, date=_days(5))
+
+        _, html = _html(client, t)
+        hero = html.split('class="ag-hero dt-hero"')[1].split('</section>')[0]
+
+        assert '<dt>Superficie</dt>' in hero and 'dt-cuba' not in hero

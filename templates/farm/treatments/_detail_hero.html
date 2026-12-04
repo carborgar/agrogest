@@ -25,7 +25,7 @@ Pendiente: hoja de trabajo en el bloque oscuro. Lo primero, cuántas cubas hay q
             {% elif load_info.partial_load %}
             <b>1 cuba</b> de {{ load_info.partial_water }} L
             {% else %}
-            <b>Menos de 50 L</b> de caldo
+            <b>{{ load_info.total_water }} L</b> de caldo en total
             {% endif %}
         </h2>
     </div>
@@ -38,7 +38,7 @@ Pendiente: hoja de trabajo en el bloque oscuro. Lo primero, cuántas cubas hay q
         <div>
             <dt>Agua</dt>
             <dd>{{ load_info.total_water }} L</dd>
-            <dd class="dt-hero-sub">{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha × {{ treatment.effective_area }} ha{% if treatment.is_partial_treatment %} (de {{ treatment.field.area }}){% endif %}</dd>
+            <dd class="dt-hero-sub">{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha × {{ treatment.effective_area }} ha{% if treatment.is_partial_treatment %} (de {{ treatment.field.area }} ha){% endif %}</dd>
         </div>
         {% else %}
         <div>

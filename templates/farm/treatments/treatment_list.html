@@ -96,13 +96,13 @@
 
                 {# Periodo: un solo campo; el menú trae los atajos y, en «Personalizado», Desde/Hasta #}
                 <div class="col-12 col-md-6 col-xl-3">
-                    <label class="form-label small fw-semibold text-muted mb-1" for="periodBtn">
+                    <span class="form-label small fw-semibold text-muted mb-1 d-block" id="periodLbl">
                         <i class="fa fa-calendar me-1"></i>Periodo
-                    </label>
-                    <div class="dropdown filter-check-dropdown tl-period w-100">
+                    </span>
+                    <div class="dropdown filter-check-dropdown w-100">
                         <button aria-expanded="false" class="btn btn-outline-secondary dropdown-toggle w-100 text-start filter-dd-btn{% if not date_from_is_default or not date_to_is_default %} filter-dd-btn--active{% endif %}"
-                                data-bs-auto-close="outside" data-bs-toggle="dropdown" id="periodBtn" type="button">
-                            <span class="filter-dd-label">{{ period_display }}</span>
+                                aria-labelledby="periodLbl periodTxt" data-bs-auto-close="outside" data-bs-toggle="dropdown" id="periodBtn" type="button">
+                            <span class="filter-dd-label" id="periodTxt">{{ period_display }}</span>
                         </button>
                         <div class="dropdown-menu filter-dd-menu tl-period-menu p-2">
                             {% for p in period_presets %}

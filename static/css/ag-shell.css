@@ -33,7 +33,8 @@
 .nav-link:hover { background: var(--side-hover); color: #fff; }
 .nav-link.active { background: var(--side-active); color: #fff; font-weight: 600; }
 .nav-link.active > i { color: #fff; }
-.sidebar-desktop :focus-visible { outline-color: var(--side-icon); }
+.sidebar-desktop .brand:focus-visible, .sidebar-desktop .nav-link:focus-visible, .sidebar-desktop .user-profile:focus-visible { outline-color: var(--side-icon); }
+.sidebar-desktop .user-avatar { background: rgba(255, 255, 255, .18); }   /* sobre verde; en la hoja «Más» (fondo blanco) se queda el gris */
 .sidebar-collapse-btn { margin-top: 8px; color: var(--side-ink2); }
 .sidebar-collapse-btn > i { color: var(--side-ink2); transition: transform .2s ease; }
 .user-menu { margin-top: 4px; }
@@ -41,7 +42,7 @@
 .user-profile:hover { background: var(--side-hover); }
 .user-info { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--side-ink); }
 .user-ellipsis { color: var(--side-ink2); }
-.user-avatar { position: relative; display: inline-grid; place-items: center; place-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; font-size: .85rem; font-weight: 700; }
+.user-avatar { position: relative; display: inline-grid; place-items: center; place-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #66706A; color: #fff; font-size: .85rem; font-weight: 700; }
 .user-avatar-badge { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--side-bg); }
 .user-menu .dropdown-menu { min-width: 15rem; }
 /* Plegado: solo iconos (con tooltip, en menu.js) */

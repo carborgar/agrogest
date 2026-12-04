@@ -123,6 +123,8 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .tl-detail-note { display: inline-block; margin-bottom: .6rem; padding: .3rem .6rem; border-radius: 8px; background: var(--fill2); color: var(--ink2); font-size: .8rem; font-weight: 600; }
 /* Periodo del listado: un campo con menú (atajos + fechas a medida) */
 .tl-period-menu { min-width: 16rem; max-height: none; }
+/* En el panel de filtros del móvil el menú se abre en línea (empuja y hace scroll) en vez de flotar y cortarse */
+@media (max-width: 767.98px) { .tl-filters .tl-period-menu.show { position: static !important; inset: auto !important; margin-top: .4rem !important; transform: none !important; box-shadow: none; border: 1px solid var(--sep); } }
 .tl-period-chip { display: flex; align-items: center; }
 .tl-period-chip .fa-check { visibility: hidden; color: var(--tint); }
 .tl-period-chip.is-active { font-weight: 600; }
@@ -567,6 +569,7 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
     /* Derecha: producto y hecho comparten fila (caben de sobra); el tiempo, debajo a lo ancho */
     .hm-col--side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "prod done" "wx wx"; align-items: start; }
     .hm-a-prod { grid-area: prod; } .hm-a-done { grid-area: done; } .hm-a-wx { grid-area: wx; }
+    .hm-col--side:not(:has(.hm-a-wx)) { grid-template-areas: "prod done"; }
     /* En media columna, los nombres se parten en dos líneas en vez de cortarse */
     .hm-col--side .hm-prod-name b, .hm-col--side .hm-done .text-truncate { white-space: normal; }
 }
