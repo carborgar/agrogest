@@ -1,0 +1,41 @@
+{% load custom_filters %}
+{# Datos del tratamiento pendiente (referencia; lo urgente ya está en el bloque oscuro) #}
+<section aria-label="Datos del tratamiento" class="card card-flat dt-facts mb-3">
+    <div class="dt-cell">
+        <div class="dt-label">Parcela</div>
+        <div class="dt-value">{{ treatment.field.name }}</div>
+        <div class="dt-sub">
+            {% if treatment.is_partial_treatment %}{{ treatment.applied_area }} de {{ treatment.field.area }} ha{% if treatment.zone_notes %} · {{ treatment.zone_notes }}{% endif %}{% else %}{{ treatment.effective_area }} ha{% endif %}
+        </div>
+    </div>
+    <div class="dt-cell">
+        <div class="dt-label">Programado</div>
+        <div class="dt-value">{{ treatment.date|date:"d/m/Y" }}</div>
+        {% with days=treatment.date|days_from_today %}
+        {% if days < 0 %}
+        <span class="badge rounded-pill px-2 lh-sm mt-1 dt-tone-0">{{ days|cut:"-" }} día{{ days|cut:"-"|pluralize }} de retraso</span>
+        {% elif days == 0 %}
+        <span class="badge rounded-pill px-2 lh-sm mt-1 dt-tone-1">Hoy</span>
+        {% elif days <= 15 %}
+        <span class="badge rounded-pill px-2 lh-sm mt-1 dt-tone-1">{% if days == 1 %}Mañana{% else %}En {{ days }} días{% endif %}</span>
+        {% else %}
+        <div class="dt-sub">En {{ days }} días</div>
+        {% endif %}
+        {% endwith %}
+    </div>
+    {# Mojado y cubas: solo pulverización (la fertirrigación no lleva) #}
+    {% if treatment.is_spraying and treatment.water_per_ha %}
+    <div class="dt-cell">
+        <div class="dt-label">Mojado</div>
+        <div class="dt-value">{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</div>
+        <div class="dt-sub">{% if load_info %}{{ load_info.total_water }} L en total{% endif %}{% if treatment.water_changed %}<span class="d-block">previsto {{ treatment.water_per_ha|floatformat:"0" }} L/ha</span>{% endif %}</div>
+    </div>
+    {% endif %}
+    {% if load_info %}
+    <div class="dt-cell">
+        <div class="dt-label">Máquina</div>
+        <div class="dt-value">{% if load_info.full_loads %}{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }}{% if load_info.partial_load %} + {{ load_info.partial_water }} L{% endif %}{% else %}1 cuba de {{ load_info.partial_water }} L{% endif %}</div>
+        <div class="dt-sub">Cuba de {{ treatment.machine.capacity }} L</div>
+    </div>
+    {% endif %}
+</section>

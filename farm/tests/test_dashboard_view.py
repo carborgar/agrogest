@@ -242,7 +242,7 @@ class TestDashboardWeather:
     GEOMETRY = '{"type": "Polygon", "coordinates": [[[-0.4, 39.4], [-0.39, 39.4], [-0.39, 39.41], [-0.4, 39.4]]]}'
 
     def _show(self, client, flag=True, key='clave'):
-        with patch('farm.views.dashboard_views.is_enabled', return_value=flag), \
+        with patch('weather.availability.is_enabled', return_value=flag), \
                 override_settings(AEMET_API_KEY=key):
             return _get(client)
 

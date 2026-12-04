@@ -1,21 +1,32 @@
 {% load custom_filters %}
-{# Inicio: lo más urgente, en la superficie oscura de instrumento. Sigue también en «Qué toca». #}
-{% with t=hero loads=hero.calculate_machine_loads g=hero.urgency_group %}
-<section aria-labelledby="hmHeroName" class="hm-hero">
-    <div class="hm-hero-top">
-        <span class="hm-hero-pill hm-hero-pill--{{ g }}">
-            <i aria-hidden="true" class="fa {% if g == 0 %}fa-triangle-exclamation{% else %}fa-clock{% endif %}"></i>{% if g == 0 %}Atrasado{% else %}Lo siguiente{% endif %} · {{ t.date|relative_days }}
-        </span>
-        <span class="hm-hero-when">{{ t.date|date:"D j b"|capfirst }}</span>
+{% comment %}
+Inicio: lo urgente en el bloque oscuro (ag-hero).
+- Atrasados: si hay uno, en grande; si hay varios, una fila por cada uno (los más antiguos) con su «Hecho».
+- Sin atrasados: el siguiente de los próximos 7 días, en grande.
+Las filas no repiten el menú ⋮: el detalle está a un toque.
+{% endcomment %}
+{% with first=hero_items.0 overdue_total=groups.0.total %}
+<section aria-labelledby="hmHeroTitle" class="ag-hero">
+    <div class="ag-hero-top">
+        {% if hero_overdue %}
+        <h2 class="ag-hero-pill ag-hero-pill--0 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-triangle-exclamation"></i>{% if overdue_total == 1 %}Atrasado · {{ first.date|relative_days }}{% else %}{{ overdue_total }} atrasados{% endif %}</h2>
+        {% if overdue_total > hero_items|length %}<a class="ag-hero-more" href="{{ groups.0.url }}">Ver los {{ overdue_total }}</a>{% elif hero_items|length == 1 %}<span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>{% endif %}
+        {% else %}
+        <h2 class="ag-hero-pill ag-hero-pill--1 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-clock"></i>Lo siguiente · {{ first.date|relative_days }}</h2>
+        <span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>
+        {% endif %}
     </div>
+
+    {% if hero_items|length == 1 %}
+    {% with t=first loads=first.calculate_machine_loads %}
     <div>
-        <h2 class="hm-hero-name" id="hmHeroName"><a href="{% url 'treatment-detail' t.id %}">{{ t.name }}</a></h2>
-        <div class="hm-hero-sub">
+        <h3 class="ag-hero-name"><a href="{% url 'treatment-detail' t.id %}">{{ t.name }}</a></h3>
+        <div class="ag-hero-sub">
             <span><i aria-hidden="true" class="fa fa-{{ t|treatment_type_icon }} me-1"></i>{{ t.get_type_display }}</span>
             <span>· {{ t.field.name }} · {{ t.effective_area }} ha</span>
         </div>
     </div>
-    <dl class="hm-hero-facts">
+    <dl class="ag-hero-facts">
         {% if loads %}
         <div><dt>{% if loads.full_loads and loads.partial_load %}{{ loads.full_loads }} llena{{ loads.full_loads|pluralize }} + 1 de {{ loads.partial_water|floatformat:"0" }} L{% elif loads.full_loads %}llena{{ loads.full_loads|pluralize }}{% else %}de {{ loads.partial_water|floatformat:"0" }} L{% endif %}</dt>
             <dd>{{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}</dd></div>
@@ -25,10 +36,30 @@
         {% endif %}
         <div><dt>coste previsto</dt><dd>{{ t|treatment_total_cost|floatformat:"2" }} €</dd></div>
     </dl>
-    <p class="hm-hero-wx m-0" data-field="{{ t.field_id }}" hidden id="hmHeroWx"></p>
-    <div class="hm-hero-act">
+    <p class="ag-hero-wx m-0" data-wx-field="{{ t.field_id }}" hidden></p>
+    <div class="ag-hero-act">
         <a class="btn btn-light" href="{% url 'treatment-detail' t.id %}">Ver preparación</a>
-        <button class="btn btn-glass" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i>Hecho</button>
+        <button class="btn btn-glass" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check me-1"></i>Hecho</button>
     </div>
+    {% endwith %}
+    {% else %}
+    <ul class="ag-hero-rows">
+        {% for t in hero_items %}
+        {% with loads=t.calculate_machine_loads %}
+        <li>
+            <span class="ag-hero-rdate" aria-hidden="true"><b>{{ t.date|date:"j" }}</b><small>{{ t.date|date:"b" }}</small></span>
+            <div class="ag-hero-rmain">
+                <a href="{% url 'treatment-detail' t.id %}"><b>{{ t.name }}</b></a>
+                <span>{{ t.date|relative_days|capfirst }} · {{ t.field.name }} · {{ t.effective_area }} ha{% if loads %} · {{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}{% endif %}</span>
+                <small class="ag-hero-rwx" data-wx-field="{{ t.field_id }}" data-wx-short="1" hidden></small>
+            </div>
+            <button aria-label="Marcar {{ t.name }} como hecho" class="btn btn-glass ag-hero-rdone" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i><span class="d-none d-sm-inline ms-1">Hecho</span></button>
+        </li>
+        {% endwith %}
+        {% endfor %}
+    </ul>
+    {% endif %}
 </section>
+{# Los atrasados del bloque no salen en «Qué toca»: sus funciones de finalizar se definen aquí #}
+{% if hero_overdue %}{% for t in hero_items %}{% include 'farm/treatments/_treatment_actions.html' with treatment=t %}{% endfor %}{% endif %}
 {% endwith %}

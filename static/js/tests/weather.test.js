@@ -42,3 +42,26 @@ test('fecha del servidor (UTC con microsegundos) en hora de España', () => {
     if (Intl.DateTimeFormat().resolvedOptions().timeZone !== 'Europe/Madrid') return;   // solo con TZ=Europe/Madrid
     assert.equal(updatedNote({ updated_at: '2026-10-29T08:05:00.123456+00:00' }, NOW), 'Actualizado a las 09:05');
 });
+
+// ── Horas buenas de hoy por parcela ──
+const MUNIS = [
+    { name: 'Alcalá', fields: [{ id: 1, name: 'A' }], daily: [{ date: '2026-10-29', hours: [
+        { hour: '11', level: 'ok' }, { hour: '12', level: 'ok' }, { hour: '13', level: 'ok' },
+        { hour: '14', level: 'bad' }, { hour: '17', level: 'ok' }] }] },
+    { name: 'Brenes', fields: [{ id: 2, name: 'B' }], daily: [{ date: '2026-10-29', hours: [{ hour: '15', level: 'bad' }] }] },
+];
+
+test('todayForField: solo el municipio de la parcela y desde la hora actual', () => {
+    const r = ctx.window.AgroWeather.todayForField(MUNIS, '1', NOW);
+    assert.equal(r.muni.name, 'Alcalá');
+    assert.deepEqual(JSON.parse(JSON.stringify(r.windows)), [{ from: 12, to: 14 }, { from: 17, to: 18 }]);
+});
+
+test('todayForField: parcela sin previsión → null', () => {
+    assert.equal(ctx.window.AgroWeather.todayForField(MUNIS, 9, NOW), null);
+    assert.equal(ctx.window.AgroWeather.todayForField([], 1, NOW), null);
+});
+
+test('todayForField: sin horas buenas → ventanas vacías', () => {
+    assert.equal(ctx.window.AgroWeather.todayForField(MUNIS, 2, NOW).windows.length, 0);
+});

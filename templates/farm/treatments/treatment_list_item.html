@@ -136,39 +136,8 @@ La fecha va en una pastilla con el color del grupo de urgencia (tl-date--0…3).
 
         {% if products %}
         {# Desktop: tabla #}
-        <div class="table-responsive d-none d-md-block">
-            <table class="table table-sm mb-0 small tl-table">
-                <thead>
-                <tr>
-                    <th>Producto</th>
-                    <th>Tipo</th>
-                    <th>Dosis</th>
-                    <th>Total</th>
-                    {% if done %}
-                    <th class="text-end">Coste</th>
-                    {% elif loads %}
-                    {% if loads.full_loads %}<th>Por cuba llena</th>{% endif %}
-                    {% if loads.partial_load %}<th>{% if loads.full_loads %}Última cuba{% else %}Cuba{% endif %} ({{ loads.partial_water }} L)</th>{% endif %}
-                    {% endif %}
-                </tr>
-                </thead>
-                <tbody>
-                {% for tp in products %}
-                <tr>
-                    <td class="fw-semibold">{{ tp.product.name }}</td>
-                    <td class="text-muted">{{ tp.product.product_type.name }}</td>
-                    <td>{{ tp.dose|fmt_dose }} {{ tp.dose_type|dose_type }}</td>
-                    <td>{{ tp.total_dose|floatformat:"-2" }} {{ tp.total_dose_unit }}</td>
-                    {% if done %}
-                    <td class="text-end">{{ tp.total_price|floatformat:"2" }} €</td>
-                    {% elif loads %}
-                    {% if loads.full_loads %}<td class="tl-dose">{% with per_load=tp.get_dose_per_load %}{% if per_load is not None %}{{ per_load|floatformat:"-2" }} {{ tp.total_dose_unit }}{% else %}—{% endif %}{% endwith %}</td>{% endif %}
-                    {% if loads.partial_load %}<td class="tl-dose">{{ tp|partial_load_dose|floatformat:"-2" }} {{ tp.total_dose_unit }}</td>{% endif %}
-                    {% endif %}
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+        <div class="tl-ptable d-none d-md-block">
+            {% include "ag/_product_table.html" with loads=loads capacity=treatment.machine.capacity cost=done compact=True %}
         </div>
 
         {# Móvil: lista con la dosis por cuba destacada #}

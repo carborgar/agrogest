@@ -26,12 +26,13 @@
 </nav>
 
 {% comment %}
-Escritorio (xl): lo más urgente y el tiempo arriba; debajo «Qué toca» a la izquierda y, a la derecha, producto y hecho últimamente.
-Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» justo después (order-first) para que no quede enterrado.
+Orden por importancia (en móvil, apilado igual): 1) atrasados o lo siguiente, 2) Qué toca, 3) tiempo,
+4) producto que vas a necesitar, 5) hecho últimamente. Escritorio: lo que hay que hacer a la izquierda,
+lo informativo a la derecha.
 {% endcomment %}
-<div class="hm-layout{% if not show_weather %} hm-layout--no-wx{% endif %}{% if not hero %} hm-layout--no-hero{% endif %}">
-
-    {% if hero %}
+<div class="hm-layout">
+<div class="hm-col hm-col--main">
+    {% if hero_items %}
     <div class="hm-a-hero">{% include "farm/fields/_dashboard_hero.html" %}</div>
     {% endif %}
 
@@ -51,6 +52,8 @@ Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» 
             </div>
             {% else %}
             {% for group in groups %}
+            {# Con atrasados, ese grupo ya está arriba en el bloque oscuro #}
+            {% if not hero_overdue or group.index != 0 %}
             <div class="tl-group-header tl-group-header--{{ group.tone }} hm-group">
                 <span>
                     {% if group.index == 2 %}Del {{ group.range_start|date:"j" }} al {{ group.range_end|date:"j b" }}{% else %}{{ group.label }}{% endif %}
@@ -67,10 +70,38 @@ Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» 
                 {% if group.index == 0 %}Nada atrasado.{% elif group.index == 1 %}Nada en los próximos 7 días.{% else %}Nada programado hasta el {{ group.range_end|date:"j b" }}.{% endif %}
             </div>
             {% endif %}
+            {% endif %}
             {% endfor %}
             {% endif %}
         </section>
     </div>
+
+</div>
+
+<div class="hm-col hm-col--side">
+    {% if show_weather %}
+    {# ── Tiempo: una línea por municipio con las horas buenas; las horas, a un toque ── #}
+    <div class="hm-a-wx">
+        <div aria-busy="true" class="hm-weather" data-url="{% url 'api-weather-summary' %}" id="hmWeather">
+            <section aria-label="Tiempo para tratar: cargando" class="card card-flat">
+                <div class="dt-card-head">
+                    <div>
+                        <h2 class="dt-card-title">Tiempo para tratar</h2>
+                        <div class="dt-muted">Cargando previsión…</div>
+                    </div>
+                    <a class="small fw-semibold text-decoration-none" href="{% url 'weather-overview' %}">El Tiempo</a>
+                </div>
+                {% for _ in "12" %}
+                <div aria-hidden="true" class="hm-wx-day placeholder-glow">
+                    <div class="hm-wx-day-head"><span class="placeholder col-2"></span><span class="placeholder col-5"></span></div>
+                    <span class="placeholder hm-skel-strip"></span>
+                </div>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+    {% endif %}
+
 
     {# ── Producto ── #}
     <div class="hm-a-prod">
@@ -100,31 +131,8 @@ Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» 
         </section>
     </div>
 
-    {% if show_weather %}
-    {# ── Tiempo: a todo el ancho de la columna derecha ── #}
-    <div class="hm-a-wx">
-        <div aria-busy="true" class="hm-weather" data-url="{% url 'api-weather-summary' %}" id="hmWeather">
-            <section aria-label="Tiempo para tratar: cargando" class="card card-flat">
-                <div class="dt-card-head">
-                    <div>
-                        <h2 class="dt-card-title">Tiempo para tratar</h2>
-                        <div class="dt-muted">Cargando previsión…</div>
-                    </div>
-                    <a class="small fw-semibold text-decoration-none" href="{% url 'weather-overview' %}">El Tiempo</a>
-                </div>
-                {% for _ in "12" %}
-                <div aria-hidden="true" class="hm-wx-day placeholder-glow">
-                    <div class="hm-wx-day-head"><span class="placeholder col-2"></span><span class="placeholder col-5"></span></div>
-                    <span class="placeholder hm-skel-strip"></span>
-                </div>
-                {% endfor %}
-            </section>
-        </div>
-    </div>
-    {% endif %}
-
     {# ── Hecho últimamente: en móvil se ven los 3 últimos (con el total en el título) para que se note que hay más ── #}
-    <div class="hm-a-done order-first order-md-0">
+    <div class="hm-a-done">
         <section aria-labelledby="hm-recent-title" class="card card-flat">
             <div class="dt-card-head">
                 <div>
@@ -145,6 +153,7 @@ Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» 
             {% endfor %}
         </section>
     </div>
+</div>
 </div>
 
 {# ── Cómo van las parcelas: los últimos 3 hechos de cada una, para ver qué tanda va por delante ── #}
@@ -228,54 +237,52 @@ Debajo de xl se apilan: lo urgente primero y, en móvil, «Hecho últimamente» 
                     <span>${esc(msg)}</span>
                 </div>            </section>`;
 
-        const card = (m) => {
+        // Una fila por municipio: hoy y mañana en una línea cada uno; el detalle por horas, plegado
+        const line = (d) => {
+            const windows = AgroWeather.okWindows(AgroWeather.upcomingHours(d, now));
+            return `<div class="hm-wx-line"><span class="hm-wx-lbl">${LABELS[d.date]}</span>${windows.length
+                ? `<span class="hm-wx-win hm-wx-win--ok">${windows.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</span>`
+                : '<span class="hm-wx-win hm-wx-win--none">Sin horas buenas</span>'}</div>`;
+        };
+        const muni = (m) => {
             const days = m.daily.filter(d => LABELS[d.date] && AgroWeather.upcomingHours(d, now).length);
             if (!days.length) return '';
             const updated = AgroWeather.updatedNote(m);
-            let updatedHtml = '';
-            if (updated && m.stale) {
-                updatedHtml = '<div class="small text-warning-emphasis"><i class="fa fa-triangle-exclamation me-1"></i>' + esc(updated) + '</div>';
-            } else if (updated) {
-                updatedHtml = '<div class="small dt-muted">' + esc(updated) + '</div>';
-            }
-            return `<section class="card card-flat" aria-label="Tiempo para tratar en ${esc(m.name)}">
+            const updatedHtml = !updated ? '' : m.stale
+                ? `<small class="text-warning-emphasis"><i class="fa fa-triangle-exclamation me-1"></i>${esc(updated)}</small>`
+                : `<small>${esc(updated)}</small>`;
+            return `<div class="hm-wx-muni" aria-label="Tiempo para tratar en ${esc(m.name)}" role="group">
+                <div class="hm-wx-muni-head"><b>${esc(m.name)}</b><span>${m.fields.length} parcela${m.fields.length === 1 ? '' : 's'}</span>${updatedHtml}</div>
+                ${days.map(line).join('')}
+                <details class="hm-wx-more">
+                    <summary>Por horas</summary>
+                    ${days.map(day).join('')}
+                    <div class="hm-legend" aria-hidden="true">
+                        <span><i class="hm-sw hm-sw--ok"></i>Buena: viento ≤ 20 km/h y lluvia &lt; 20 %</span>
+                        <span><i class="hm-sw hm-sw--warn"></i>Dudosa</span>
+                        <span><i class="hm-sw hm-sw--bad"></i>Mala: viento &gt; 25 km/h o lluvia ≥ 50 %</span>
+                    </div>
+                </details>
+            </div>`;
+        };
+        const card = (munis) => {
+            const rows = munis.map(muni).join('');
+            return rows && `<section class="card card-flat" aria-labelledby="hmWxTitle">
                 <div class="dt-card-head">
                     <div>
-                        <h2 class="dt-card-title">Tiempo para tratar</h2>
-                        <div class="dt-muted">${esc(m.name)} · ${m.fields.length} parcela${m.fields.length === 1 ? '' : 's'}</div>
-                        ${updatedHtml}
+                        <h2 class="dt-card-title" id="hmWxTitle">Tiempo para tratar</h2>
+                        <div class="dt-muted">Horas buenas: viento ≤ 20 km/h y lluvia &lt; 20 %</div>
                     </div>
                     <a class="small fw-semibold text-decoration-none" href="{% url 'weather-overview' %}">El Tiempo</a>
                 </div>
-                ${days.map(day).join('')}
-                <div class="hm-legend" aria-hidden="true">
-                    <span><i class="hm-sw hm-sw--ok"></i>Buena: viento ≤ 20 km/h y lluvia &lt; 20 %</span>
-                    <span><i class="hm-sw hm-sw--warn"></i>Dudosa</span>
-                    <span><i class="hm-sw hm-sw--bad"></i>Mala: viento &gt; 25 km/h o lluvia ≥ 50 %</span>
-                </div>
+                ${rows}
             </section>`;
-        };
-
-        // La línea del tiempo del bloque urgente: horas buenas de hoy en el municipio de su parcela.
-        // Si esa parcela no tiene previsión (sin contorno o fallo de AEMET), la línea no se muestra.
-        const heroWx = document.getElementById('hmHeroWx');
-        const heroLine = (munis) => {
-            if (!heroWx) return;
-            const fieldId = Number(heroWx.dataset.field);
-            const muni = munis.find(m => m.fields.some(f => f.id === fieldId));
-            const today = muni && muni.daily.find(d => LABELS[d.date] === 'Hoy');
-            if (!today) return;
-            const wins = AgroWeather.okWindows(AgroWeather.upcomingHours(today, now));
-            heroWx.innerHTML = wins.length
-                ? `<i aria-hidden="true" class="fa fa-cloud-sun"></i><span>Hoy se puede tratar en ${esc(muni.name)} <b>${wins.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</b></span>`
-                : '<i aria-hidden="true" class="fa fa-wind"></i><span>Hoy no quedan horas buenas para tratar</span>';
-            heroWx.hidden = false;
         };
 
         AgroWeather.load(box.dataset.url)
             .then(data => {
-                heroLine(data.municipalities || []);
-                const html = (data.municipalities || []).map(card).join('');
+                AgroWeather.fillTodayLines(document, data.municipalities || [], now);
+                const html = card(data.municipalities || []);
                 box.innerHTML = html || failCard(
                     data.errors && data.errors.length ? data.errors[0].reason : 'No hay previsión para hoy ni mañana.');
             })

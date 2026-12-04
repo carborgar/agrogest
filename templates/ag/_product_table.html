@@ -1,0 +1,41 @@
+{% load custom_filters %}
+{% comment %}
+Tabla de productos de un tratamiento (escritorio). La usan el desplegable del listado y el detalle.
+  {% include "ag/_product_table.html" with products=… loads=treatment.calculate_machine_loads capacity=treatment.machine.capacity cost=done compact=True %}
+- loads: dict de calculate_machine_loads (o None). Con él salen las columnas «por cuba».
+- cost: True en tratamientos hechos → columna de coste en lugar de cubas.
+- compact: versión para el desplegable del listado.
+{% endcomment %}
+{% with show_full=loads.full_loads show_last=loads.partial_load %}
+<div class="table-responsive">
+    <table class="ag-ptable{% if compact %} ag-ptable--sm{% endif %}">
+        <thead>
+        <tr>
+            <th class="ag-ptable-n" scope="col"><span class="visually-hidden">Orden</span></th>
+            <th scope="col">Producto</th>
+            <th class="text-end" scope="col">Dosis</th>
+            {% if not cost and show_full %}<th class="ag-ptable-load text-end" scope="col"><span aria-hidden="true" class="dt-cbadge dt-cbadge--sm"><span>×{{ loads.full_loads }}</span></span>{{ loads.full_loads }} cuba{{ loads.full_loads|pluralize }} llena{{ loads.full_loads|pluralize }}<small>{{ capacity }} L{% if loads.full_loads > 1 %} cada una{% endif %}</small></th>{% endif %}
+            {% if not cost and show_last %}<th class="ag-ptable-load text-end" scope="col"><span aria-hidden="true" class="dt-cbadge dt-cbadge--sm" style="--fill: {% widthratio loads.partial_water capacity 100 %}%"><span>×1</span></span>{% if show_full %}Última cuba{% else %}Cuba única{% endif %}<small>{{ loads.partial_water }} L de agua</small></th>{% endif %}
+            <th class="text-end" scope="col">Total</th>
+            {% if cost %}<th class="text-end" scope="col">Coste</th>{% endif %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for p in products %}
+        <tr>
+            <td class="ag-ptable-n"><span class="dt-num">{{ forloop.counter }}</span></td>
+            <td class="ag-ptable-name">
+                <b>{{ p.product.name }}</b>{% if p.total_overridden %} <i class="fa fa-pen-to-square text-warning" title="Dosis personalizada (sobrescrita a mano)"></i>{% endif %}
+                <small>{{ p.product.product_type.name }}</small>
+            </td>
+            <td class="text-end text-nowrap">{{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</td>
+            {% if not cost and show_full %}<td class="ag-ptable-qty text-end">{% with per_load=p.get_dose_per_load %}{% if per_load is not None %}{{ per_load|floatformat:"-2" }} <small>{{ p.total_dose_unit }}</small>{% else %}—{% endif %}{% endwith %}</td>{% endif %}
+            {% if not cost and show_last %}<td class="ag-ptable-qty text-end">{{ p|partial_load_dose|floatformat:"-2" }} <small>{{ p.total_dose_unit }}</small></td>{% endif %}
+            <td class="text-end text-nowrap {% if not cost and show_full or not cost and show_last %}ag-ptable-sub{% else %}ag-ptable-qty{% endif %}">{{ p.total_dose|floatformat:"-2" }} <small>{{ p.total_dose_unit }}</small></td>
+            {% if cost %}<td class="text-end text-nowrap">{{ p.total_price|floatformat:"2" }} €</td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endwith %}

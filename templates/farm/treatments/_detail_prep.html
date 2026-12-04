@@ -35,36 +35,9 @@ Preparación: qué echar en cada cuba, en el orden de `position`.
         <p class="text-muted small px-3 py-3 mb-0"><i class="fa fa-circle-info me-1"></i>Sin productos asignados</p>
         {% else %}
 
-        {# ── Desktop ── #}
-        <div class="table-responsive d-none d-md-block">
-            <table class="table mb-0 dt-table">
-                <thead>
-                <tr>
-                    <th class="dt-num-col">#</th>
-                    <th>Producto</th>
-                    <th>Dosis</th>
-                    {% if show_full %}<th class="dt-col-full text-end"><span aria-hidden="true" class="dt-cbadge dt-cbadge--sm"><span>×{{ load_info.full_loads }}</span></span>{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }} llena{{ load_info.full_loads|pluralize }}<small>{{ treatment.machine.capacity }} L{% if load_info.full_loads > 1 %} cada una{% endif %}</small></th>{% endif %}
-                    {% if show_last %}<th class="dt-col-last text-end"><span aria-hidden="true" class="dt-cbadge dt-cbadge--sm" style="--fill: {% widthratio load_info.partial_water treatment.machine.capacity 100 %}%"><span>×1</span></span>{% if show_full %}1 cuba de {{ load_info.partial_water }} L{% else %}Cuba única{% endif %}<small>{{ load_info.partial_water }} L de agua</small></th>{% endif %}
-                    <th class="text-end">Total</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for p in products %}
-                <tr>
-                    <td><span class="dt-num">{{ forloop.counter }}</span></td>
-                    <td>
-                        <span class="fw-bold">{{ p.product.name }}</span>
-                        {% if p.total_overridden %}<i class="fa fa-pen-to-square text-warning ms-1" title="Dosis personalizada (sobrescrita a mano)"></i>{% endif %}
-                        <div class="dt-muted">{{ p.product.product_type.name }}</div>
-                    </td>
-                    <td>{{ p.dose|fmt_dose }} {{ p.dose_type|dose_type }}</td>
-                    {% if show_full %}<td class="dt-col-full dt-qty text-end">{{ p.get_dose_per_load|floatformat:"2" }} {{ p.total_dose_unit }}</td>{% endif %}
-                    {% if show_last %}<td class="dt-col-last dt-qty text-end">{{ p|partial_load_dose|floatformat:"2" }} {{ p.total_dose_unit }}</td>{% endif %}
-                    <td class="text-end {% if show_full or show_last %}dt-muted{% else %}dt-qty{% endif %}">{{ p.total_dose|floatformat:"2" }} {{ p.total_dose_unit }}</td>
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+        {# ── Escritorio: una columna por receta ── #}
+        <div class="d-none d-md-block">
+            {% include "ag/_product_table.html" with loads=load_info capacity=treatment.machine.capacity cost=False %}
         </div>
 
         {# ── Móvil: una tarjeta por receta. Haya las cubas que haya, solo hay dos: la de las llenas (×N) y la de la última ── #}

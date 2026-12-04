@@ -1,0 +1,28 @@
+{% load custom_filters %}
+{# Pendiente: hoja de trabajo en el bloque oscuro. Lo que necesitas para salir a tratar, de un vistazo. #}
+{% with days=treatment.date|days_from_today %}
+<section aria-labelledby="dtHeroTitle" class="ag-hero dt-hero">
+    <div class="ag-hero-top">
+        <span class="ag-hero-pill ag-hero-pill--{{ tone }}">
+            <i aria-hidden="true" class="fa {% if tone == 0 %}fa-triangle-exclamation{% else %}fa-clock{% endif %}"></i>{% if days == 0 %}Hoy{% else %}{% if tone == 0 %}Atrasado{% else %}Programado{% endif %} · {{ treatment.date|relative_days }}{% endif %}
+        </span>
+        <span class="ag-hero-when">{{ treatment.date|date:"l j \d\e F"|capfirst }}</span>
+    </div>
+    <h2 class="visually-hidden" id="dtHeroTitle">Resumen para preparar</h2>
+    <dl class="ag-hero-facts">
+        {% if load_info %}
+        <div><dt>{% if load_info.full_loads and load_info.partial_load %}{{ load_info.full_loads }} llena{{ load_info.full_loads|pluralize }} + 1 de {{ load_info.partial_water }} L{% elif load_info.full_loads %}de {{ treatment.machine.capacity }} L{% else %}de {{ load_info.partial_water }} L{% endif %}</dt>
+            <dd>{{ load_info.full_loads|add:load_info.partial_load|default:1 }} cuba{{ load_info.full_loads|add:load_info.partial_load|default:1|pluralize }}</dd></div>
+        <div><dt>de agua · {{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</dt><dd>{{ load_info.total_water }} L</dd></div>
+        {% endif %}
+        <div><dt>{% if treatment.is_partial_treatment %}de {{ treatment.field.area }} ha{% else %}superficie{% endif %}</dt><dd>{{ treatment.effective_area }} ha</dd></div>
+        <div><dt>producto{{ products|length|pluralize }}</dt><dd>{{ products|length }}</dd></div>
+        {% if has_prices %}<div><dt>coste previsto</dt><dd>{{ total_cost|floatformat:"2" }} €</dd></div>{% endif %}
+    </dl>
+    <p class="ag-hero-wx m-0" data-wx-field="{{ treatment.field_id }}" hidden></p>
+    <div class="ag-hero-act d-none d-md-flex">
+        <button class="btn btn-light" onclick="finishTreatment_{{ treatment.id }}()" type="button"><i aria-hidden="true" class="fa fa-check me-2"></i>Marcar como hecho</button>
+        <a class="btn btn-glass" href="{% url 'treatment-instructions' treatment.id %}"><i aria-hidden="true" class="fa fa-print me-2"></i>Instrucciones para el operador</a>
+    </div>
+</section>
+{% endwith %}

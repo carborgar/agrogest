@@ -1,0 +1,55 @@
+{% load custom_filters %}
+{# Hecho: parte de aplicación. Lo que se aplicó, cuándo y con cuánta agua. #}
+<section aria-labelledby="dtRecordTitle" class="card card-flat dt-record mb-3">
+    <div class="dt-record-head">
+        <span aria-hidden="true" class="dt-record-stamp"><i class="fa fa-check"></i></span>
+        <div>
+            <h2 class="dt-record-title" id="dtRecordTitle">Aplicado el {{ treatment.finish_date|date:"l j \d\e F \d\e Y"|lower }}</h2>
+            {% with delay=treatment.execution_delay_days %}
+            <div class="dt-record-sub">
+                {% if delay is None %}
+                <span class="dt-status dt-tone-3"><i aria-hidden="true" class="fa fa-check"></i>En plazo</span>
+                {% else %}
+                {% if delay > 0 %}<span class="dt-status dt-tone-0">+{{ delay }} día{{ delay|pluralize }} de retraso</span>{% else %}<span class="dt-status dt-tone-3">{{ delay|cut:"-" }} día{{ delay|cut:"-"|pluralize }} antes</span>{% endif %}
+                <span>previsto el {{ treatment.date|date:"d/m/Y" }}</span>
+                {% endif %}
+            </div>
+            {% endwith %}
+        </div>
+    </div>
+
+    <dl class="dt-record-facts">
+        <div>
+            <dt>Parcela</dt>
+            <dd>{{ treatment.field.name }}</dd>
+            <dd class="dt-sub">{% if treatment.is_partial_treatment %}{{ treatment.applied_area }} de {{ treatment.field.area }} ha{% if treatment.zone_notes %} · {{ treatment.zone_notes }}{% endif %}{% else %}{{ treatment.effective_area }} ha{% endif %}</dd>
+        </div>
+        {% if treatment.is_spraying and treatment.water_per_ha %}
+        <div>
+            <dt>Mojado</dt>
+            <dd>{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</dd>
+            <dd class="dt-sub">{% if load_info %}{{ load_info.total_water }} L en total{% endif %}{% if treatment.water_changed %}{% if load_info %} · {% endif %}previsto {{ treatment.water_per_ha|floatformat:"0" }} L/ha{% endif %}</dd>
+        </div>
+        {% endif %}
+        <div>
+            <dt>Coste</dt>
+            {% if has_prices %}
+            <dd>{{ total_cost|floatformat:"2" }} €</dd>
+            <dd class="dt-sub">{{ cost_per_ha|floatformat:"2" }} €/ha</dd>
+            {% else %}
+            <dd class="text-muted">—</dd>
+            <dd class="dt-sub">Sin precios</dd>
+            {% endif %}
+        </div>
+    </dl>
+
+    <div class="dt-record-products">
+        <h3 class="dt-record-h">Productos aplicados</h3>
+        {% if products %}
+        <div class="d-none d-md-block">{% include "ag/_product_table.html" with loads=None cost=False %}</div>
+        <div class="d-md-none">{% include "farm/treatments/_detail_prep_list.html" with qty="total" %}</div>
+        {% else %}
+        <p class="text-muted small px-3 pb-3 mb-0"><i class="fa fa-circle-info me-1"></i>Sin productos asignados</p>
+        {% endif %}
+    </div>
+</section>

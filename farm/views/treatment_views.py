@@ -24,6 +24,7 @@ from farm.services import (
 )
 from farm.templatetags.custom_filters import treatment_tone
 from farm.field_history import field_history
+from weather.availability import forecast_available
 
 logger = logging.getLogger(__name__)
 
@@ -53,11 +54,25 @@ class TreatmentListView(BaseSecureViewMixin, ListView):
         como rango por defecto para que el listado esté acotado.
         """
         current_year = date.today().year
-        from_in_get = 'date_from' in self.request.GET
-        to_in_get = 'date_to' in self.request.GET
-        date_from = self.request.GET.get('date_from') if from_in_get else f'{current_year}-01-01'
-        date_to = self.request.GET.get('date_to') if to_in_get else f'{current_year}-12-31'
-        return date_from, date_to, not from_in_get, not to_in_get
+        default_from, default_to = f'{current_year}-01-01', f'{current_year}-12-31'
+        date_from = self.request.GET.get('date_from', default_from)
+        date_to = self.request.GET.get('date_to', default_to)
+        # Elegir «Este año» a mano equivale al valor por defecto: no cuenta como filtro
+        return date_from, date_to, date_from == default_from, date_to == default_to
+
+    @staticmethod
+    def _period_presets(date_from, date_to):
+        """Atajos de periodo del panel de filtros: rellenan Desde/Hasta (que siguen editables)."""
+        year = date.today().year
+        presets = [
+            ('Este año', f'{year}-01-01', f'{year}-12-31'),
+            ('Año pasado', f'{year - 1}-01-01', f'{year - 1}-12-31'),
+            ('Todo', '', ''),
+        ]
+        return [
+            {'label': label, 'from': f, 'to': t, 'active': (date_from, date_to) == (f, t)}
+            for label, f, t in presets
+        ]
 
     def _filtered_queryset(self, apply_status=True):
         """Queryset con todos los filtros del GET aplicados (sin anotar ni ordenar).
@@ -171,6 +186,8 @@ class TreatmentListView(BaseSecureViewMixin, ListView):
         context['date_to'] = date_to
         context['date_from_is_default'] = date_from_is_default
         context['date_to_is_default'] = date_to_is_default
+        context['period_presets'] = self._period_presets(date_from, date_to)
+        context['period_label'] = next((p['label'] for p in context['period_presets'] if p['active']), None)
         context['product_types'] = ProductType.ownership_objects.get_queryset_for_user(self.request.user)
         context['selected_product_types'] = selected_product_types
         # Contador de «Filtrar por producto» (en la plantilla, length|add con listas daba siempre 0)
@@ -275,6 +292,9 @@ class TreatmentDetailView(BaseSecureViewMixin, DetailView):
 
         # Cubas (solo pulverización con máquina y mojado; fertirrigación no lleva)
         context['load_info'] = self.object.calculate_machine_loads()
+        # Horas buenas de hoy en la hoja de trabajo (solo pendientes y si su parcela tiene previsión)
+        context['show_weather'] = not self.object.finish_date and forecast_available(
+            Field.objects.filter(pk=self.object.field_id))
 
         # Tono de la pastilla de fecha: mismo criterio que los grupos del listado
         # 0 atrasado · 1 próximos 15 días · 2 más adelante · 3 completado

@@ -211,3 +211,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// ── Atajos de periodo (listado): rellenan Desde/Hasta y aplican el filtro ──
+document.addEventListener('click', e => {
+    const chip = e.target.closest('.tl-period-chip');
+    if (!chip) return;
+    const form = chip.closest('form');
+    if (!form) return;
+    form.querySelector('[name="date_from"]').value = chip.dataset.from;
+    form.querySelector('[name="date_to"]').value = chip.dataset.to;
+    form.requestSubmit ? form.requestSubmit() : form.submit();
+});

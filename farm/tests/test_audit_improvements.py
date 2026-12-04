@@ -70,4 +70,4 @@ class TestDetailActions:
 
         assert 'Marcar como hecho' in html
         assert '>Finalizar</a>' not in html.replace('\n', '').replace('  ', '')
-        assert 'dt-cell--desk' in html  # coste oculto en móvil mientras está pendiente
+        assert 'ag-hero dt-hero' in html  # pendiente: hoja de trabajo en el bloque oscuro
