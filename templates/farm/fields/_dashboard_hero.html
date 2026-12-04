@@ -1,16 +1,18 @@
 {% load custom_filters %}
 {% comment %}
 Inicio: lo urgente en el bloque oscuro (ag-hero).
-- Atrasados: si hay uno, en grande; si hay varios, una fila por cada uno (los más antiguos) con su «Hecho».
+- Un atrasado: en grande, con cubas, agua y coste.
+- Varios: por tandas (mismo nombre y mezcla), las 3 más antiguas; una tanda de varias parcelas se
+  despliega con una fila por parcela, cada una con su «Hecho». «Ver los N» abre la hoja con todas.
 - Sin atrasados: el siguiente de los próximos 7 días, en grande.
 Las filas no repiten el menú ⋮: el detalle está a un toque.
 {% endcomment %}
-{% with first=hero_items.0 overdue_total=groups.0.total %}
+{% with first=hero_first overdue_total=groups.0.total %}
 <section aria-labelledby="hmHeroTitle" class="ag-hero">
     <div class="ag-hero-top">
         {% if hero_overdue %}
         <h2 class="ag-hero-pill ag-hero-pill--0 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-triangle-exclamation"></i>{% if overdue_total == 1 %}Atrasado · {{ first.date|relative_days }}{% else %}{{ overdue_total }} atrasados{% endif %}</h2>
-        {% if overdue_total > hero_items|length %}<a class="ag-hero-more" href="{{ groups.0.url }}">Ver los {{ overdue_total }}</a>{% elif hero_items|length == 1 %}<span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>{% endif %}
+        {% if overdue_batches %}<button aria-controls="overdueSheet" class="ag-hero-more" data-bs-target="#overdueSheet" data-bs-toggle="offcanvas" type="button">Ver los {{ overdue_total }}</button>{% elif hero_items|length == 1 %}<span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>{% endif %}
         {% else %}
         <h2 class="ag-hero-pill ag-hero-pill--1 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-clock"></i>Lo siguiente · {{ first.date|relative_days }}</h2>
         <span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>
@@ -42,36 +44,29 @@ Las filas no repiten el menú ⋮: el detalle está a un toque.
         <button class="btn btn-glass" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check me-1"></i>Hecho</button>
     </div>
     {% endwith %}
-    {% else %}
+    {% elif hero_batches %}
     <ul class="ag-hero-rows">
-        {% for t in hero_items %}
-        {% with loads=t.calculate_machine_loads %}
-        <li>
-            <span class="ag-hero-rdate" aria-hidden="true"><b>{{ t.date|date:"j" }}</b><small>{{ t.date|date:"b" }}</small></span>
-            <div class="ag-hero-rmain">
-                <a href="{% url 'treatment-detail' t.id %}"><b>{{ t.name }}</b></a>
-                <span>{{ t.date|relative_days|capfirst }} · {{ t.field.name }} · {{ t.effective_area }} ha{% if loads %} · {{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}{% endif %}</span>
-                <small class="ag-hero-rwx" data-wx-field="{{ t.field_id }}" data-wx-short="1" hidden></small>
-                {% with products=t.treatmentproduct_set.all %}{% if products %}
-                <details class="ag-hero-rdet">
-                    <summary>{{ products|length }} producto{{ products|length|pluralize }}{% if loads.full_loads %} · por cuba llena{% elif loads %} · en la cuba{% endif %}</summary>
-                    <ul>
-                        {% for tp in products %}
-                        <li><span>{{ tp.product.name }}{% if tp.total_overridden %} <i aria-label="Dosis personalizada" class="fa fa-pen-to-square"></i>{% endif %}</span>
-                            <b>{% if loads.full_loads %}{% with per_load=tp.get_dose_per_load %}{% if per_load is not None %}{{ per_load|floatformat:"-2" }}{% else %}—{% endif %}{% endwith %}{% elif loads %}{{ tp|partial_load_dose|floatformat:"-2" }}{% else %}{{ tp.total_dose|floatformat:"-2" }}{% endif %} {{ tp.total_dose_unit }}</b>
-                            {% if loads.full_loads and loads.partial_load %}<small>última ({{ loads.partial_water }} L): {{ tp|partial_load_dose|floatformat:"-2" }} {{ tp.total_dose_unit }}</small>{% endif %}</li>
-                        {% endfor %}
-                    </ul>
-                </details>
-                {% endif %}{% endwith %}
-            </div>
-            <button aria-label="Marcar {{ t.name }} como hecho" class="btn btn-glass ag-hero-rdone" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i><span class="d-none d-sm-inline ms-1">Hecho</span></button>
-        </li>
-        {% endwith %}
-        {% endfor %}
+        {% for batch in hero_batches %}{% include "farm/fields/_overdue_batch.html" with open=False %}{% endfor %}
     </ul>
     {% endif %}
 </section>
+
+{% if overdue_batches %}
+{# «Ver los N»: hoja desde abajo en móvil, panel lateral en escritorio; todas las tandas desplegadas #}
+<div aria-labelledby="overdueSheetTitle" class="offcanvas offcanvas-bottom ag-sheet ag-sheet--dark" id="overdueSheet" tabindex="-1">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="overdueSheetTitle">{{ overdue_total }} atrasados</h2>
+        <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="offcanvas" type="button"></button>
+    </div>
+    <div class="offcanvas-body">
+        <ul class="ag-hero-rows">
+            {% for batch in overdue_batches %}{% include "farm/fields/_overdue_batch.html" with open=True %}{% endfor %}
+        </ul>
+        {% if overdue_total > overdue_shown|length %}<p class="ag-sheet-note">Se muestran los {{ overdue_shown|length }} más antiguos.</p>{% endif %}
+        <a class="ag-sheet-link" href="{{ groups.0.url }}">Abrir en Tratamientos <i aria-hidden="true" class="fa fa-arrow-right ms-1"></i></a>
+    </div>
+</div>
+{% endif %}
 {# Los atrasados del bloque no salen en «Qué toca»: sus funciones de finalizar se definen aquí #}
-{% if hero_overdue %}{% for t in hero_items %}{% include 'farm/treatments/_treatment_actions.html' with treatment=t %}{% endfor %}{% endif %}
+{% if hero_overdue %}{% for t in overdue_shown|default:hero_items %}{% include 'farm/treatments/_treatment_actions.html' with treatment=t %}{% endfor %}{% endif %}
 {% endwith %}

@@ -13,6 +13,30 @@ from farm.services import get_shopping_list
 from weather.availability import forecast_available
 
 
+def overdue_batches(treatments):
+    """Agrupa atrasados por tanda: mismo tipo, mismo nombre y misma mezcla de productos.
+
+    En el campo los atrasos llegan por tandas (la misma mezcla que no se pudo dar en varias
+    parcelas). Cada tanda: {'name', 'treatments' (por fecha), 'oldest', 'mix', 'loads'}.
+    `treatments` debe venir ordenado por fecha y con los productos precargados.
+    """
+    batches = {}
+    for t in treatments:
+        products = list(t.treatmentproduct_set.all())
+        key = (t.type, t.name.strip().lower(), frozenset(tp.product_id for tp in products))
+        batch = batches.get(key)
+        if batch is None:
+            batch = batches[key] = {
+                'name': t.name, 'type': t.type, 'treatments': [], 'oldest': t.date, 'loads': 0,
+                'mix': ' + '.join(tp.product.name for tp in products),
+            }
+        batch['treatments'].append(t)
+        info = t.calculate_machine_loads()
+        if info:
+            batch['loads'] += (info['full_loads'] + (1 if info['partial_load'] else 0)) or 1
+    return sorted(batches.values(), key=lambda b: b['oldest'])
+
+
 class FieldDashboardView(BaseSecureViewMixin, ListView):
     model = Field
     template_name = "farm/fields/field_dashboard.html"
@@ -21,8 +45,9 @@ class FieldDashboardView(BaseSecureViewMixin, ListView):
     # Inicio es un vistazo: hasta 10 filas por grupo (cabe lo normal sin que Atrasados tape el resto)
     # y «Ver los N» al listado, que es donde se trabaja
     group_preview = 10
-    # Atrasados en el bloque oscuro de arriba: los mismos que mostraba su grupo; el resto, con «Ver los N»
-    hero_preview = group_preview
+    # Atrasados en el bloque oscuro: hasta 3 tandas a la vista; todas (hasta sheet_limit) en la hoja «Ver los N»
+    hero_preview = 3
+    sheet_limit = 60
     # El grupo «Próximos» se parte en los primeros 7 días y el resto hasta UPCOMING_DAYS
     soon_days = 7
     # Productos que se muestran en «Producto que vas a necesitar»; el resto, en Preparar productos
@@ -96,8 +121,22 @@ class FieldDashboardView(BaseSecureViewMixin, ListView):
         # «Qué toca» ya no repite ese grupo. Sin atrasados, el primero de los próximos 7 días, que
         # sigue también en su grupo.
         context['hero_overdue'] = bool(delayed['total'])
-        context['hero_items'] = (delayed['treatments'][:self.hero_preview] if delayed['total']
-                                 else soon['treatments'][:1])
+        context['hero_items'] = (delayed['treatments'][:1] if delayed['total'] == 1
+                                 else soon['treatments'][:1] if not delayed['total'] else [])
+        context['overdue_batches'] = context['hero_batches'] = context['overdue_shown'] = []
+        if delayed['total'] > 1:
+            # Varios atrasados: por tandas (mismo nombre y misma mezcla), las más antiguas primero.
+            # El bloque enseña hero_preview tandas; «Ver los N» abre la hoja con todas.
+            overdue = list(group_querysets[0][:self.sheet_limit])
+            for treatment in overdue:
+                treatment.urgency_group = 0
+            batches = overdue_batches(overdue)
+            context['overdue_batches'] = batches
+            context['hero_batches'] = batches[:self.hero_preview]
+            context['overdue_shown'] = overdue
+        # El primero que se nombra arriba (fecha del rótulo): el único destacado o el atrasado más antiguo
+        shown = context['hero_items'] or context['overdue_shown']
+        context['hero_first'] = shown[0] if shown else None
         # Chips: uno por grupo de «Qué toca», con su mismo total y su mismo enlace. El tercero no
         # acumula los 7 primeros días: si lo hiciera, sin nada entre el día 8 y el 15 los dos
         # chips de próximos mostraban el mismo número. «En 8–15 días» y no «Del día 8 al 15»,

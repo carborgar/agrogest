@@ -1,0 +1,17 @@
+{% load custom_filters %}
+{% comment %}
+Una fila de atrasado en el bloque oscuro o en su hoja. `field_label`: en una tanda la fila es la parcela
+(el nombre ya está en la cabecera de la tanda); suelta, es el tratamiento.
+{% endcomment %}
+{% with loads=t.calculate_machine_loads %}
+<li class="ag-hero-row">
+    {% if not field_label %}<span class="ag-hero-rdate" aria-hidden="true"><b>{{ t.date|date:"j" }}</b><small>{{ t.date|date:"b" }}</small></span>{% endif %}
+    <div class="ag-hero-rmain">
+        <a href="{% url 'treatment-detail' t.id %}"><b>{% if field_label %}{{ t.field.name }}{% else %}{{ t.name }}{% endif %}</b></a>
+        <span>{% if not field_label %}{{ t.date|relative_days|capfirst }} · {{ t.field.name }} · {% endif %}{{ t.effective_area }} ha{% if loads %} · {{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}{% endif %}{% if field_label and t.date != batch.oldest %} · {{ t.date|relative_days }}{% endif %}</span>
+        <small class="ag-hero-rwx" data-wx-field="{{ t.field_id }}" data-wx-short="1" hidden></small>
+        {% include "farm/fields/_hero_products.html" %}
+    </div>
+    <button aria-label="Marcar {{ t.name }} en {{ t.field.name }} como hecho" class="btn btn-glass ag-hero-rdone" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i><span class="d-none d-sm-inline ms-1">Hecho</span></button>
+</li>
+{% endwith %}

@@ -1,0 +1,21 @@
+{% load custom_filters %}
+{# Una tanda de atrasados: suelta, una fila; varias parcelas, una fila que se despliega con una por parcela #}
+{% if batch.treatments|length == 1 %}
+{% include "farm/fields/_overdue_row.html" with t=batch.treatments.0 field_label=False %}
+{% else %}
+<li class="ag-hero-batch">
+    <details{% if open %} open{% endif %}>
+        <summary>
+            <span class="ag-hero-count" aria-hidden="true"><b>{{ batch.treatments|length }}</b><small>parc.</small></span>
+            <span class="ag-hero-rmain">
+                <b>{{ batch.name }}</b>
+                <span>{{ batch.oldest|relative_days|capfirst }} · {{ batch.treatments|length }} parcelas{% if batch.loads %} · {{ batch.loads }} cubas{% endif %}{% if batch.mix %} · {{ batch.mix }}{% endif %}</span>
+            </span>
+            <i aria-hidden="true" class="fa fa-chevron-down ag-hero-chev"></i>
+        </summary>
+        <ul class="ag-hero-rows ag-hero-rows--sub">
+            {% for t in batch.treatments %}{% include "farm/fields/_overdue_row.html" with field_label=True %}{% endfor %}
+        </ul>
+    </details>
+</li>
+{% endif %}
