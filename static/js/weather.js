@@ -71,9 +71,10 @@ window.AgroWeather = (function () {
 
     // Rellena cada [data-wx-field] de `root` con las horas buenas de hoy de su parcela.
     // Sin previsión, el elemento sigue oculto (no se afirma nada que no se sabe).
+    const hh = (h) => pad(h) + ':00';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
     function fillTodayLines(root, munis, now = new Date()) {
-        const hh = (h) => pad(h) + ':00';
-        const esc = (v) => String(v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
         root.querySelectorAll('[data-wx-field]').forEach(el => {
             const r = todayForField(munis, el.dataset.wxField, now);
             if (!r) return;
@@ -86,5 +87,5 @@ window.AgroWeather = (function () {
         });
     }
 
-    return { localDate, hourOf, upcomingHours, okWindows, load, updatedNote, todayForField, fillTodayLines };
+    return { localDate, hourOf, upcomingHours, okWindows, load, updatedNote, todayForField, fillTodayLines, esc, hh };
 })();

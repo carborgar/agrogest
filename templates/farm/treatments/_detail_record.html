@@ -31,6 +31,13 @@
             <dd class="dt-sub">{% if load_info %}{{ load_info.total_water }} L en total{% endif %}{% if treatment.water_changed %}{% if load_info %} · {% endif %}previsto {{ treatment.water_per_ha|floatformat:"0" }} L/ha{% endif %}</dd>
         </div>
         {% endif %}
+        {% if load_info %}
+        <div>
+            <dt>Máquina</dt>
+            <dd>{% if load_info.full_loads %}{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }}{% if load_info.partial_load %} + {{ load_info.partial_water }} L{% endif %}{% else %}1 cuba de {{ load_info.partial_water }} L{% endif %}</dd>
+            <dd class="dt-sub">Cuba de {{ treatment.machine.capacity }} L</dd>
+        </div>
+        {% endif %}
         <div>
             <dt>Coste</dt>
             {% if has_prices %}

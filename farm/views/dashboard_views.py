@@ -21,8 +21,8 @@ class FieldDashboardView(BaseSecureViewMixin, ListView):
     # Inicio es un vistazo: hasta 10 filas por grupo (cabe lo normal sin que Atrasados tape el resto)
     # y «Ver los N» al listado, que es donde se trabaja
     group_preview = 10
-    # Atrasados que caben en el bloque oscuro de arriba; el resto, con «Ver los N»
-    hero_preview = 5
+    # Atrasados en el bloque oscuro de arriba: los mismos que mostraba su grupo; el resto, con «Ver los N»
+    hero_preview = group_preview
     # El grupo «Próximos» se parte en los primeros 7 días y el resto hasta UPCOMING_DAYS
     soon_days = 7
     # Productos que se muestran en «Producto que vas a necesitar»; el resto, en Preparar productos

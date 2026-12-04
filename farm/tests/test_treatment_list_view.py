@@ -195,3 +195,43 @@ class TestTreatmentListTabs:
 
         assert 'cardView' not in content and 'view-switcher' not in content
         assert 'tl-date--1' in content  # fecha en bloque de color del grupo «Próximos 15 días»
+
+
+@pytest.mark.django_db
+class TestPeriodPresets:
+
+    def _ctx(self, client, **params):
+        return client.get(reverse('treatment-list'), params).context
+
+    def test_default_is_this_year_and_not_a_filter(self, setup):
+        client, *_ = setup
+        ctx = self._ctx(client)
+        year = date.today().year
+
+        assert ctx['period_label'] == 'Este año'
+        assert (ctx['date_from'], ctx['date_to']) == (f'{year}-01-01', f'{year}-12-31')
+        assert ctx['date_from_is_default'] and ctx['date_to_is_default']
+
+    def test_choosing_this_year_by_hand_is_still_the_default(self, setup):
+        client, *_ = setup
+        year = date.today().year
+        ctx = self._ctx(client, date_from=f'{year}-01-01', date_to=f'{year}-12-31')
+
+        assert ctx['date_from_is_default'] and ctx['date_to_is_default']
+        assert ctx['period_label'] == 'Este año'
+
+    def test_all_dates_and_last_year(self, setup):
+        client, *_ = setup
+        last = date.today().year - 1
+
+        assert self._ctx(client, **NO_DATES)['period_label'] == 'Todo'
+        ctx = self._ctx(client, date_from=f'{last}-01-01', date_to=f'{last}-12-31')
+        assert ctx['period_label'] == 'Año pasado'
+        assert not ctx['date_from_is_default']
+
+    def test_custom_range_has_no_preset(self, setup):
+        client, *_ = setup
+        ctx = self._ctx(client, date_from='2026-03-01', date_to='2026-04-01')
+
+        assert ctx['period_label'] is None
+        assert not any(p['active'] for p in ctx['period_presets'])

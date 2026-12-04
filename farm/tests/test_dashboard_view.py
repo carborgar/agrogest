@@ -278,3 +278,46 @@ class TestDashboardWeather:
 
         assert response.context['show_weather'] is False
         assert 'hmWeather' not in response.content.decode()
+
+
+@pytest.mark.django_db
+class TestDashboardHero:
+
+    def test_overdue_go_to_the_dark_block_and_not_repeated_in_todo(self, setup):
+        client, org, field, machine = setup
+        old = _spray(org, field, machine, name='ANTIGUO', date=_days(-9))
+        _spray(org, field, machine, name='RECIENTE', date=_days(-2))
+        _spray(org, field, machine, name='PROXIMO', date=_days(2))
+
+        response = _get(client)
+        html = response.content.decode()
+        todo = html.split('id="hm-todo-title"')[1].split('id="hm-recent-title"')[0]
+
+        assert response.context['hero_overdue'] is True
+        assert [t.name for t in response.context['hero_items']] == ['ANTIGUO', 'RECIENTE']
+        assert '2 atrasados' in html
+        assert 'ANTIGUO' not in todo and 'PROXIMO' in todo
+        assert html.count(f'function finishTreatment_{old.pk}(') == 1
+
+    def test_dark_block_shows_as_many_overdue_as_their_group(self, setup):
+        client, org, field, machine = setup
+        for i in range(12):
+            _spray(org, field, machine, date=_days(-1 - i))
+
+        response = _get(client)
+
+        assert len(response.context['hero_items']) == 10
+        assert 'Ver los 12' in response.content.decode()
+
+    def test_without_overdue_the_next_one_is_highlighted_and_stays_in_todo(self, setup):
+        client, org, field, machine = setup
+        _spray(org, field, machine, name='LUEGO', date=_days(5))
+        nxt = _spray(org, field, machine, name='PRIMERO', date=_days(1))
+
+        response = _get(client)
+        html = response.content.decode()
+        todo = html.split('id="hm-todo-title"')[1].split('id="hm-recent-title"')[0]
+
+        assert response.context['hero_overdue'] is False
+        assert response.context['hero_items'] == [nxt]
+        assert 'Lo siguiente' in html and 'PRIMERO' in todo

@@ -31,7 +31,7 @@ Orden por importancia (en móvil, apilado igual): 1) atrasados o lo siguiente, 2
 lo informativo a la derecha.
 {% endcomment %}
 <div class="hm-layout">
-<div class="hm-col hm-col--main">
+<div class="hm-col">
     {% if hero_items %}
     <div class="hm-a-hero">{% include "farm/fields/_dashboard_hero.html" %}</div>
     {% endif %}
@@ -78,7 +78,7 @@ lo informativo a la derecha.
 
 </div>
 
-<div class="hm-col hm-col--side">
+<div class="hm-col">
     {% if show_weather %}
     {# ── Tiempo: una línea por municipio con las horas buenas; las horas, a un toque ── #}
     <div class="hm-a-wx">
@@ -184,9 +184,7 @@ lo informativo a la derecha.
     document.addEventListener('DOMContentLoaded', function () {
         const box = document.getElementById('hmWeather');
         if (!box) return;
-        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => (
-            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const hh = (h) => String(h).padStart(2, '0') + ':00';
+        const { esc, hh } = AgroWeather;
         const deg = (t) => t === null || t === undefined ? '–' : Math.round(t) + '°';
         const LEVEL = { ok: 'buena', warn: 'dudosa', bad: 'mala' };
 
@@ -196,10 +194,6 @@ lo informativo a la derecha.
 
         const day = (d) => {
             const hours = AgroWeather.upcomingHours(d, now);
-            const windows = AgroWeather.okWindows(hours);
-            const best = windows.length
-                ? `<span class="hm-wx-win hm-wx-win--ok">Se puede tratar ${windows.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</span>`
-                : '<span class="hm-wx-win hm-wx-win--none">Sin horas buenas</span>';
             const cells = hours.map(h => {
                 const hr = AgroWeather.hourOf(h);
                 const wind = Math.round(h.wind_speed);
@@ -211,7 +205,7 @@ lo informativo a la derecha.
             const aria = LABELS[d.date] + ': ' + hours.map(h =>
                 `${hh(AgroWeather.hourOf(h))} ${deg(h.temperature)}, viento ${Math.round(h.wind_speed)} km/h, lluvia ${h.precipitation_probability} %`).join('; ');
             return `<div class="hm-wx-day">
-                <div class="hm-wx-day-head"><b>${LABELS[d.date]}</b>${best}</div>
+                <div class="hm-wx-day-head"><b>${LABELS[d.date]}</b></div>
                 <div class="hm-hours-wrap" role="img" aria-label="${esc(aria)}">
                     <div class="hm-h-labels" aria-hidden="true">
                         <span><i class="fa fa-clock"></i>Hora</span>

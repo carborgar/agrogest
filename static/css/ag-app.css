@@ -249,8 +249,6 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
     .dt-actions .dt-act-main { flex: 1 1 auto; }
     .dt-actions > .dropdown { flex: 0 0 auto; }
     .dt-actions .dt-act-more { padding-inline: 1.1rem; }
-    .dt-actions:not(:has(.dt-act-main)) > .dropdown { flex: 1; }
-    .dt-actions:not(:has(.dt-act-main)) .dt-act-more { width: 100%; }
     .page-header-main:has(.dt-actions) { gap: 0; }
 }
 .dt-sticky-spacer { height: 84px; }
@@ -262,9 +260,8 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .dt-layout { display: flex; flex-direction: column; }
 @media (min-width: 992px) {
     .dt-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 0 20px; align-items: start; }
-    .dt-side { position: sticky; top: 20px; }
     .dt-layout--done { grid-template-areas: "main side" "below below"; }
-    .dt-layout--done > .dt-main { grid-area: main; } .dt-layout--done > .dt-side { grid-area: side; position: static; } .dt-layout--done > .dt-below { grid-area: below; }
+    .dt-layout--done > .dt-main { grid-area: main; } .dt-layout--done > .dt-side { grid-area: side; } .dt-layout--done > .dt-below { grid-area: below; }
 }
 .dt-hero { margin-bottom: 1rem; }
 @media (min-width: 768px) { .dt-hero { padding: 22px 24px 20px; } .dt-hero .ag-hero-facts dd { font-size: 1.6rem; } .dt-hero .ag-hero-act > * { flex: 0 1 auto; padding-inline: 20px; } }
@@ -536,8 +533,8 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 /* Producto (formulario clásico de la vista de producto) */
 
 /* ════════ INICIO (hm-*) ════════
-   Lo más urgente arriba en la superficie oscura de instrumento (ag-hero); después «Hecho últimamente»
-   (arriba en móvil, decisión del 28/10), «Qué toca», el producto que hará falta y la ventana para tratar. */
+   Orden por importancia (decisión del 4/12, sustituye a la del 28/10): atrasados o lo siguiente en el
+   bloque oscuro, «Qué toca», tiempo, producto que hará falta y «Hecho últimamente». */
 .hm-chips { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: -.25rem 0 1rem; }
 .hm-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .15rem; border: 0; background: none; color: var(--ink2); font-size: .98rem; white-space: nowrap; }
 .hm-chip:hover { color: var(--ink); }
@@ -1215,7 +1212,7 @@ button.cal-row:hover { background: var(--surface2); }
 .ag-hero-more { margin-left: auto; color: #64D2FF; font-size: .88rem; font-weight: 600; }
 .ag-hero-more:hover { color: #9BE3FF; }
 .ag-hero-rows { margin: 0 -6px; padding: 0; list-style: none; }
-.ag-hero-rows li { display: flex; align-items: center; gap: 12px; padding: 10px 6px; }
+.ag-hero-rows li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 6px; }
 .ag-hero-rows li + li { box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .12); }
 .ag-hero-rdate { display: inline-flex; flex: none; flex-direction: column-reverse; align-items: center; justify-content: center; width: 44px; height: 46px; border-radius: 12px; background: rgba(255, 69, 58, .18); color: #fff; }
 .ag-hero-rdate b { font: 600 1.15rem var(--f-r); }
@@ -1227,6 +1224,16 @@ button.cal-row:hover { background: var(--surface2); }
 .ag-hero-rwx { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: .8rem; color: #E5E5EA; }
 .ag-hero-rwx .fa { color: #64D2FF; } .ag-hero-rwx.is-bad .fa { color: #FFB340; }
 .ag-hero-rwx b { color: #fff; }
+.ag-hero-rdet { margin-top: 4px; font-size: .82rem; }
+.ag-hero-rdet > summary { display: inline-flex; align-items: center; min-height: 32px; color: #64D2FF; font-weight: 600; list-style: none; cursor: pointer; }
+.ag-hero-rdet > summary::-webkit-details-marker { display: none; }
+.ag-hero-rdet > summary::after { content: "\25BE"; margin-left: .3rem; }
+.ag-hero-rdet[open] > summary::after { content: "\25B4"; }
+.ag-hero-rdet ul { margin: 2px 0 4px; padding: 0; list-style: none; }
+.ag-hero-rdet li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 4px 0; color: #E5E5EA; }
+.ag-hero-rdet li > span { flex: 1; min-width: 0; }
+.ag-hero-rdet li > b { color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ag-hero-rdet li > small { flex-basis: 100%; color: #A1A1A6; }
 .ag-hero-rdone { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; --bb: rgba(255, 255, 255, .14); --bf: #fff; }
 .dt-table th.dt-col-full small { display: block; font-weight: 400; color: var(--ink3); }
 .dt-load + .dt-load.border-top { border-top: 0 !important; box-shadow: inset 0 .5px 0 var(--sep); }

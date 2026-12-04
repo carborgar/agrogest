@@ -117,3 +117,26 @@ class TestTreatmentDetailView:
         assert 'dt-tone-0">3 días de retraso' in html
         assert 'Cuba de 2000 L' in html
         assert 'Atomizador viejo' not in html
+
+    def test_completed_is_an_application_record_with_machine(self, setup):
+        client, org, field = setup
+        machine = MachineFactory(organization=org, capacity=2000)
+        t = SprayingTreatmentFactory(organization=org, field=field, machine=machine, water_per_ha=1500,
+                                     date=_days(-3), finish_date=_days(-3))
+        SprayingTreatmentProductFactory(treatment=t, product=SprayingProductFactory(organization=org, name='COBRE'))
+
+        _, html = _html(client, t)
+
+        assert 'Aplicado el' in html and 'Productos aplicados' in html and 'En plazo' in html
+        assert '<dt>Máquina</dt>' in html and 'Cuba de 2000 L' in html
+        assert html.index('Productos aplicados') < html.index('COBRE')
+
+    def test_pending_partial_shows_zone_in_the_work_sheet(self, setup):
+        client, org, field = setup
+        t = SprayingTreatmentFactory(organization=org, field=field, machine=None, date=_days(1),
+                                     applied_area=1.0, zone_notes='Filas 1 a 10')
+
+        _, html = _html(client, t)
+        hero = html.split('dt-hero')[1].split('</section>')[0]
+
+        assert 'Zona: Filas 1 a 10' in hero

@@ -52,6 +52,18 @@ Las filas no repiten el menú ⋮: el detalle está a un toque.
                 <a href="{% url 'treatment-detail' t.id %}"><b>{{ t.name }}</b></a>
                 <span>{{ t.date|relative_days|capfirst }} · {{ t.field.name }} · {{ t.effective_area }} ha{% if loads %} · {{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}{% endif %}</span>
                 <small class="ag-hero-rwx" data-wx-field="{{ t.field_id }}" data-wx-short="1" hidden></small>
+                {% with products=t.treatmentproduct_set.all %}{% if products %}
+                <details class="ag-hero-rdet">
+                    <summary>{{ products|length }} producto{{ products|length|pluralize }}{% if loads.full_loads %} · por cuba llena{% elif loads %} · en la cuba{% endif %}</summary>
+                    <ul>
+                        {% for tp in products %}
+                        <li><span>{{ tp.product.name }}{% if tp.total_overridden %} <i aria-label="Dosis personalizada" class="fa fa-pen-to-square"></i>{% endif %}</span>
+                            <b>{% if loads.full_loads %}{% with per_load=tp.get_dose_per_load %}{% if per_load is not None %}{{ per_load|floatformat:"-2" }}{% else %}—{% endif %}{% endwith %}{% elif loads %}{{ tp|partial_load_dose|floatformat:"-2" }}{% else %}{{ tp.total_dose|floatformat:"-2" }}{% endif %} {{ tp.total_dose_unit }}</b>
+                            {% if loads.full_loads and loads.partial_load %}<small>última ({{ loads.partial_water }} L): {{ tp|partial_load_dose|floatformat:"-2" }} {{ tp.total_dose_unit }}</small>{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
+                {% endif %}{% endwith %}
             </div>
             <button aria-label="Marcar {{ t.name }} como hecho" class="btn btn-glass ag-hero-rdone" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check"></i><span class="d-none d-sm-inline ms-1">Hecho</span></button>
         </li>

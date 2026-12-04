@@ -65,3 +65,19 @@ test('todayForField: parcela sin previsión → null', () => {
 test('todayForField: sin horas buenas → ventanas vacías', () => {
     assert.equal(ctx.window.AgroWeather.todayForField(MUNIS, 2, NOW).windows.length, 0);
 });
+
+test('fillTodayLines: rellena cada línea con su parcela y deja oculta la que no tiene previsión', () => {
+    const { JSDOM } = require('jsdom');
+    const { document } = new JSDOM(`<p data-wx-field="1" hidden></p><p data-wx-field="2" data-wx-short="1" hidden></p>
+        <p data-wx-field="9" hidden></p>`).window;
+    const munis = JSON.parse(JSON.stringify(MUNIS));
+    munis[0].name = '<b>Alcalá</b>';
+    ctx.window.AgroWeather.fillTodayLines(document, munis, NOW);
+    const [a, b, c] = document.querySelectorAll('p');
+
+    assert.equal(a.hidden, false);
+    assert.match(a.textContent, /Hoy se puede tratar en <b>Alcalá<\/b> 12:00–14:00 · 17:00–18:00/);
+    assert.equal(b.textContent, 'Hoy no quedan horas buenas para tratar');
+    assert.ok(b.classList.contains('is-bad'));
+    assert.equal(c.hidden, true);
+});
