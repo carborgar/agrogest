@@ -273,6 +273,7 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .dt-cubas-more { align-self: center; color: #E5E5EA; font: 600 1rem var(--f-r); }
 .dt-cubas-txt { margin: 0; font: 400 1.15rem/1.3 var(--f-d); color: #E5E5EA; letter-spacing: -.01em; }
 .dt-cubas-txt b { font-weight: 700; color: #fff; }
+.dt-cubas-txt small { color: #A1A1A6; font-size: .75em; }
 .dt-hero-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; padding-top: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
 .dt-hero-facts dt { font-size: .78rem; font-weight: 500; color: #A1A1A6; }
 .dt-hero-facts dd { margin: 2px 0 0; font: 600 1.35rem/1.1 var(--f-r); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1227,7 +1228,7 @@ button.cal-row:hover { background: var(--surface2); }
 }
 .ag-hero-wx[hidden], .ag-hero-rwx[hidden] { display: none; }
 .ag-hero-wx.is-bad .fa { color: #FFB340; }
-/* Varios atrasados: una fila por tratamiento dentro del bloque oscuro */
+/* Varios atrasados: por tandas dentro del bloque oscuro (y en su hoja) */
 .ag-hero-more { margin-left: auto; padding: 6px 0; border: 0; background: none; font-family: inherit; cursor: pointer; color: #64D2FF; font-size: .88rem; font-weight: 600; }
 .ag-hero-more:hover { color: #9BE3FF; }
 .ag-hero-rows { margin: 0 -6px; padding: 0; list-style: none; }
@@ -1257,6 +1258,7 @@ button.cal-row:hover { background: var(--surface2); }
 @media (min-width: 768px) {
     .ag-sheet.offcanvas-bottom { top: 8px; right: 8px; bottom: 8px; left: auto; width: min(440px, 92vw); max-height: none; transform: translateX(calc(100% + 16px)); }
     .ag-sheet.offcanvas-bottom .offcanvas-header::before { display: none; }
+    .ag-sheet.offcanvas-bottom.showing, .ag-sheet.offcanvas-bottom.show:not(.hiding) { transform: none; }
 }
 .ag-hero-rdate { display: inline-flex; flex: none; flex-direction: column-reverse; align-items: center; justify-content: center; width: 44px; height: 46px; border-radius: 12px; background: rgba(255, 69, 58, .18); color: #fff; }
 .ag-hero-rdate b { font: 600 1.15rem var(--f-r); }

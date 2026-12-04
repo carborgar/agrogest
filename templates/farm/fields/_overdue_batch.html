@@ -6,10 +6,10 @@
 <li class="ag-hero-batch">
     <details{% if open %} open{% endif %}>
         <summary>
-            <span class="ag-hero-count" aria-hidden="true"><b>{{ batch.treatments|length }}</b><small>parc.</small></span>
+            <span class="ag-hero-count" aria-hidden="true"><b>{{ batch.fields }}</b><small>parc.</small></span>
             <span class="ag-hero-rmain">
                 <b>{{ batch.name }}</b>
-                <span>{{ batch.oldest|relative_days|capfirst }} · {{ batch.treatments|length }} parcelas{% if batch.loads %} · {{ batch.loads }} cubas{% endif %}{% if batch.mix %} · {{ batch.mix }}{% endif %}</span>
+                <span>{{ batch.oldest|relative_days|capfirst }} · {{ batch.type_label }} · {{ batch.fields }} parcela{{ batch.fields|pluralize }}{% if batch.fields != batch.treatments|length %} ({{ batch.treatments|length }} tratamientos){% endif %}{% if batch.loads %} · {{ batch.loads }} cuba{{ batch.loads|pluralize }}{% endif %}{% if batch.mix %} · {{ batch.mix }}{% endif %}</span>
             </span>
             <i aria-hidden="true" class="fa fa-chevron-down ag-hero-chev"></i>
         </summary>

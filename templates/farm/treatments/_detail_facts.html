@@ -1,5 +1,5 @@
 {% load custom_filters %}
-{# Datos del tratamiento pendiente (referencia; lo urgente ya está en el bloque oscuro) #}
+{# Datos del tratamiento pendiente: dónde y cuándo. Mojado, cubas y agua están en el bloque oscuro. #}
 <section aria-label="Datos del tratamiento" class="card card-flat dt-facts mb-3">
     <div class="dt-cell">
         <div class="dt-label">Parcela</div>
@@ -23,19 +23,4 @@
         {% endif %}
         {% endwith %}
     </div>
-    {# Mojado y cubas: solo pulverización (la fertirrigación no lleva) #}
-    {% if treatment.is_spraying and treatment.water_per_ha %}
-    <div class="dt-cell">
-        <div class="dt-label">Mojado</div>
-        <div class="dt-value">{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</div>
-        <div class="dt-sub">{% if load_info %}{{ load_info.total_water }} L en total{% endif %}{% if treatment.water_changed %}<span class="d-block">previsto {{ treatment.water_per_ha|floatformat:"0" }} L/ha</span>{% endif %}</div>
-    </div>
-    {% endif %}
-    {% if load_info %}
-    <div class="dt-cell">
-        <div class="dt-label">Máquina</div>
-        <div class="dt-value">{% if load_info.full_loads %}{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }}{% if load_info.partial_load %} + {{ load_info.partial_water }} L{% endif %}{% else %}1 cuba de {{ load_info.partial_water }} L{% endif %}</div>
-        <div class="dt-sub">Cuba de {{ treatment.machine.capacity }} L</div>
-    </div>
-    {% endif %}
 </section>

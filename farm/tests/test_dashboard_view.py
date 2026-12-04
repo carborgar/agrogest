@@ -348,3 +348,25 @@ class TestDashboardHero:
         assert response.context['hero_overdue'] is False
         assert response.context['hero_items'] == [nxt]
         assert 'Lo siguiente' in html and 'PRIMERO' in todo
+
+    def test_batch_counts_distinct_fields(self, setup):
+        client, org, field, machine = setup
+        other = FieldFactory(organization=org)
+        for f, d in [(field, -6), (field, -3), (other, -4)]:
+            _spray(org, f, machine, name='Cobre', date=_days(d))
+
+        response = _get(client)
+        batch = response.context['overdue_batches'][0]
+
+        assert batch['fields'] == 2 and len(batch['treatments']) == 3
+        assert '2 parcelas (3 tratamientos)' in response.content.decode()
+
+    def test_overdue_beyond_the_sheet_limit_are_announced(self, setup, monkeypatch):
+        client, org, field, machine = setup
+        monkeypatch.setattr('farm.views.dashboard_views.FieldDashboardView.sheet_limit', 4)
+        for i in range(6):
+            _spray(org, field, machine, name=f'T{i}', date=_days(-1 - i))
+
+        html = _get(client).content.decode()
+
+        assert 'Agrupados los 4 más antiguos de 6' in html

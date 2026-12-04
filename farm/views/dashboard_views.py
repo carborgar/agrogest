@@ -17,23 +17,28 @@ def overdue_batches(treatments):
     """Agrupa atrasados por tanda: mismo tipo, mismo nombre y misma mezcla de productos.
 
     En el campo los atrasos llegan por tandas (la misma mezcla que no se pudo dar en varias
-    parcelas). Cada tanda: {'name', 'treatments' (por fecha), 'oldest', 'mix', 'loads'}.
+    parcelas). Cada tanda: {'name', 'type', 'type_label', 'treatments' (por fecha), 'oldest', 'mix',
+    'loads' (cubas), 'fields' (parcelas distintas)}.
     `treatments` debe venir ordenado por fecha y con los productos precargados.
     """
     batches = {}
     for t in treatments:
         products = list(t.treatmentproduct_set.all())
-        key = (t.type, t.name.strip().lower(), frozenset(tp.product_id for tp in products))
+        key = (t.type, ' '.join(t.name.split()).lower(), frozenset(tp.product_id for tp in products))
         batch = batches.get(key)
         if batch is None:
             batch = batches[key] = {
-                'name': t.name, 'type': t.type, 'treatments': [], 'oldest': t.date, 'loads': 0,
+                'name': t.name, 'type': t.type, 'type_label': t.get_type_display(), 'treatments': [],
+                'oldest': t.date, 'loads': 0, 'field_ids': set(),
                 'mix': ' + '.join(tp.product.name for tp in products),
             }
         batch['treatments'].append(t)
+        batch['field_ids'].add(t.field_id)
         info = t.calculate_machine_loads()
         if info:
             batch['loads'] += (info['full_loads'] + (1 if info['partial_load'] else 0)) or 1
+    for batch in batches.values():
+        batch['fields'] = len(batch.pop('field_ids'))   # la misma parcela puede repetirse en otra fecha
     return sorted(batches.values(), key=lambda b: b['oldest'])
 
 
@@ -47,7 +52,7 @@ class FieldDashboardView(BaseSecureViewMixin, ListView):
     group_preview = 10
     # Atrasados en el bloque oscuro: hasta 3 tandas a la vista; todas (hasta sheet_limit) en la hoja «Ver los N»
     hero_preview = 3
-    sheet_limit = 60
+    sheet_limit = 30   # cada atrasado lleva su script de finalizar: la hoja no debe crecer sin límite
     # El grupo «Próximos» se parte en los primeros 7 días y el resto hasta UPCOMING_DAYS
     soon_days = 7
     # Productos que se muestran en «Producto que vas a necesitar»; el resto, en Preparar productos

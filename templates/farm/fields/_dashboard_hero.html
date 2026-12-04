@@ -12,7 +12,7 @@ Las filas no repiten el menú ⋮: el detalle está a un toque.
     <div class="ag-hero-top">
         {% if hero_overdue %}
         <h2 class="ag-hero-pill ag-hero-pill--0 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-triangle-exclamation"></i>{% if overdue_total == 1 %}Atrasado · {{ first.date|relative_days }}{% else %}{{ overdue_total }} atrasados{% endif %}</h2>
-        {% if overdue_batches %}<button aria-controls="overdueSheet" class="ag-hero-more" data-bs-target="#overdueSheet" data-bs-toggle="offcanvas" type="button">Ver los {{ overdue_total }}</button>{% elif hero_items|length == 1 %}<span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>{% endif %}
+        {% if overdue_batches|length > hero_batches|length %}<button aria-controls="overdueSheet" class="ag-hero-more" data-bs-target="#overdueSheet" data-bs-toggle="offcanvas" type="button">Ver los {{ overdue_total }}</button>{% elif overdue_batches %}<a class="ag-hero-more" href="{{ groups.0.url }}">En Tratamientos</a>{% elif hero_items|length == 1 %}<span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>{% endif %}
         {% else %}
         <h2 class="ag-hero-pill ag-hero-pill--1 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-clock"></i>Lo siguiente · {{ first.date|relative_days }}</h2>
         <span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>
@@ -49,9 +49,10 @@ Las filas no repiten el menú ⋮: el detalle está a un toque.
         {% for batch in hero_batches %}{% include "farm/fields/_overdue_batch.html" with open=False %}{% endfor %}
     </ul>
     {% endif %}
+    {% if overdue_total > overdue_shown|length and overdue_shown %}<p class="ag-sheet-note">Agrupados los {{ overdue_shown|length }} más antiguos de {{ overdue_total }}.</p>{% endif %}
 </section>
 
-{% if overdue_batches %}
+{% if overdue_batches|length > hero_batches|length %}
 {# «Ver los N»: hoja desde abajo en móvil, panel lateral en escritorio; todas las tandas desplegadas #}
 <div aria-labelledby="overdueSheetTitle" class="offcanvas offcanvas-bottom ag-sheet ag-sheet--dark" id="overdueSheet" tabindex="-1">
     <div class="offcanvas-header">

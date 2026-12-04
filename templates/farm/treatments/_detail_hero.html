@@ -23,7 +23,7 @@ Pendiente: hoja de trabajo en el bloque oscuro. Lo primero, cuántas cubas hay q
             {% if load_info.full_loads %}
             <b>{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }} llena{{ load_info.full_loads|pluralize }}</b> de {{ treatment.machine.capacity }} L{% if load_info.partial_load %}<br><b>+ 1 cuba</b> de {{ load_info.partial_water }} L{% endif %}
             {% elif load_info.partial_load %}
-            <b>1 cuba</b> de {{ load_info.partial_water }} L
+            <b>1 cuba</b> de {{ load_info.partial_water }} L <small>(cuba de {{ treatment.machine.capacity }} L)</small>
             {% else %}
             <b>{{ load_info.total_water }} L</b> de caldo en total
             {% endif %}

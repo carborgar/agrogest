@@ -40,7 +40,7 @@ class TestTreatmentDetailView:
         assert response.context['load_info']['full_loads'] == 1
         assert response.context['tone'] == 1
         assert 'Marcar como hecho' in html
-        assert 'dt-label">Mojado' in html and 'dt-label">Máquina' in html
+        assert '<dt>Mojado</dt>' in html and '<dt>Agua total</dt>' in html
         # Las dos recetas: las cubas llenas (×N) y la última
         assert '1 cuba llena' in html and '1 cuba de ' in html
         assert html.index('Preparación') < html.index('Costes')
@@ -67,8 +67,7 @@ class TestTreatmentDetailView:
         response, html = _html(client, t)
 
         assert response.context['load_info'] is None
-        assert 'dt-label">Mojado' not in html
-        assert 'dt-label">Máquina' not in html
+        assert '<dt>Mojado</dt>' not in html and '<dt>Agua total</dt>' not in html
         assert 'dt-load' not in html
         assert 'Fertirrigación: cantidades para toda la parcela' in html
 
@@ -115,7 +114,7 @@ class TestTreatmentDetailView:
         _, html = _html(client, t)
 
         assert 'dt-tone-0">3 días de retraso' in html
-        assert 'Cuba de 2000 L' in html
+        assert '<b>1 cuba llena</b> de 2000 L' in html
         assert 'Atomizador viejo' not in html
 
     def test_completed_is_an_application_record_with_machine(self, setup):
