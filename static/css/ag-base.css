@@ -15,7 +15,7 @@
 
     /* Superficies */
     --bg: #EBEBE6;      /* un punto más oscuro: menos deslumbrante y más contraste con las tarjetas */
-    --surface: #FDFDFB;
+    --surface: #FFFFFF;
     --surface2: #F5F5F1;
     --fill: rgba(120, 120, 128, .14);
     --fill2: rgba(120, 120, 128, .08);

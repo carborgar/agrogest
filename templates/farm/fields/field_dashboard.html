@@ -27,11 +27,11 @@
 
 {% comment %}
 Orden por importancia (en móvil, apilado igual): 1) atrasados o lo siguiente, 2) Qué toca, 3) tiempo,
-4) producto que vas a necesitar, 5) hecho últimamente. Escritorio: lo que hay que hacer a la izquierda,
-lo informativo a la derecha.
+4) producto que vas a necesitar, 5) hecho últimamente. Escritorio: lo que hay que hacer a la izquierda;
+a la derecha producto y hecho en una fila y el tiempo debajo.
 {% endcomment %}
 <div class="hm-layout">
-<div class="hm-col">
+<div class="hm-col hm-col--main">
     {% if hero_items %}
     <div class="hm-a-hero">{% include "farm/fields/_dashboard_hero.html" %}</div>
     {% endif %}
@@ -78,7 +78,7 @@ lo informativo a la derecha.
 
 </div>
 
-<div class="hm-col">
+<div class="hm-col hm-col--side">
     {% if show_weather %}
     {# ── Tiempo: una línea por municipio con las horas buenas; las horas, a un toque ── #}
     <div class="hm-a-wx">

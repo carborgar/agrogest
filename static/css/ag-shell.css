@@ -2,7 +2,11 @@
    AgroGest · marco de la app: lateral (escritorio), barra de pestañas flotante y
    hoja «Más» (móvil), cabecera de página, pie, pantallas públicas, diálogos y avisos.
    ════════════════════════════════════════════════════════════════════════════ */
-:root { --side-w: 252px; --side-w-min: 76px; --tabbar-space: calc(96px + env(safe-area-inset-bottom)); }
+:root {
+    /* Lateral verde campo: identifica la app y se separa del fondo arena sin competir con el azul de las acciones */
+    --side-bg: #1F3B2D; --side-ink: #EAF1EC; --side-ink2: rgba(234, 241, 236, .62); --side-icon: #9FD6AE;
+    --side-hover: rgba(255, 255, 255, .08); --side-active: rgba(255, 255, 255, .15);
+    --side-w: 252px; --side-w-min: 76px; --tabbar-space: calc(96px + env(safe-area-inset-bottom)); }
 
 .app-logo { border-radius: 22%; flex-shrink: 0; }
 
@@ -12,44 +16,45 @@
     .sidebar-desktop {
         position: fixed; inset: 0 auto 0 0; z-index: 1030; display: flex; flex-direction: column; gap: 2px;
         width: var(--side-w); padding: 14px 10px 10px;
-        background: rgba(224, 224, 216, .92); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-        border-right: 1px solid var(--sep); transition: width .2s ease;
+        background: var(--side-bg); color: var(--side-ink); transition: width .2s ease;
     }
     .main-content { margin-left: var(--side-w); transition: margin-left .2s ease; }
     .sidebar-collapsed .sidebar-desktop { width: var(--side-w-min); }
     .sidebar-collapsed .main-content { margin-left: var(--side-w-min); }
 }
-.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px 14px; color: var(--ink); font: 700 1.1rem var(--f-d); letter-spacing: -.02em; white-space: nowrap; }
-.brand:hover { color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px 14px; color: var(--side-ink); font: 700 1.1rem var(--f-d); letter-spacing: -.02em; white-space: nowrap; }
+.brand:hover { color: var(--side-ink); }
 .nav-container { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
 /* El scroll va en .nav-container y no en el lateral: si no, el menú de usuario se recortaría con el lateral plegado */
 .nav-section + .nav-section { margin-top: 10px; }
-.nav-title { padding: 8px 12px 4px; font-size: .75rem; font-weight: 600; color: var(--ink3); white-space: nowrap; }
-.nav-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-size: .95rem; font-weight: 500; white-space: nowrap; text-align: left; }
-.nav-link > i { width: 1.25rem; color: var(--tint); font-size: 1rem; text-align: center; }
-.nav-link:hover { background: rgba(0, 0, 0, .05); color: var(--ink); }
-.nav-link.active { background: rgba(0, 0, 0, .08); font-weight: 600; }
-.sidebar-collapse-btn { margin-top: 8px; color: var(--ink2); }
-.sidebar-collapse-btn > i { color: var(--ink3); transition: transform .2s ease; }
+.nav-title { padding: 8px 12px 4px; font-size: .75rem; font-weight: 600; color: var(--side-ink2); white-space: nowrap; }
+.nav-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--side-ink); font-size: .95rem; font-weight: 500; white-space: nowrap; text-align: left; }
+.nav-link > i { width: 1.25rem; color: var(--side-icon); font-size: 1rem; text-align: center; }
+.nav-link:hover { background: var(--side-hover); color: #fff; }
+.nav-link.active { background: var(--side-active); color: #fff; font-weight: 600; }
+.nav-link.active > i { color: #fff; }
+.sidebar-desktop :focus-visible { outline-color: var(--side-icon); }
+.sidebar-collapse-btn { margin-top: 8px; color: var(--side-ink2); }
+.sidebar-collapse-btn > i { color: var(--side-ink2); transition: transform .2s ease; }
 .user-menu { margin-top: 4px; }
-.user-profile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink2); font-size: .92rem; text-align: left; }
-.user-profile:hover { background: rgba(0, 0, 0, .05); }
-.user-info { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--ink); }
-.user-ellipsis { color: var(--ink3); }
-.user-avatar { position: relative; display: inline-grid; place-items: center; place-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #66706A; color: #fff; font-size: .85rem; font-weight: 700; }
-.user-avatar-badge { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #E0E0D8; }
+.user-profile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--side-ink); font-size: .92rem; text-align: left; }
+.user-profile:hover { background: var(--side-hover); }
+.user-info { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--side-ink); }
+.user-ellipsis { color: var(--side-ink2); }
+.user-avatar { position: relative; display: inline-grid; place-items: center; place-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; font-size: .85rem; font-weight: 700; }
+.user-avatar-badge { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--side-bg); }
 .user-menu .dropdown-menu { min-width: 15rem; }
 /* Plegado: solo iconos (con tooltip, en menu.js) */
 .sidebar-collapsed .sidebar-desktop .nav-link-text, .sidebar-collapsed .sidebar-desktop .brand-text { display: none; }
 .sidebar-collapsed .sidebar-desktop .nav-link, .sidebar-collapsed .user-profile { justify-content: center; padding-inline: 0; }
 .sidebar-collapsed .sidebar-desktop .brand { justify-content: center; padding-inline: 0; }
-.sidebar-collapsed .nav-title { height: 1px; margin: 8px 14px; padding: 0; background: var(--sep); }
+.sidebar-collapsed .nav-title { height: 1px; margin: 8px 14px; padding: 0; background: rgba(255, 255, 255, .15); }
 .sidebar-collapsed .sidebar-collapse-btn > i { transform: rotate(180deg); }
 
 /* ── Contenido y cabecera ──────────────────────────────────────────────── */
 .main-content { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: var(--tabbar-space); }
 @media (min-width: 768px) { .main-content { padding-bottom: 0; } }
-.page-header { padding: calc(14px + env(safe-area-inset-top)) 16px 6px; }
+.page-header { padding: calc(14px + env(safe-area-inset-top)) 16px 14px; background: var(--surface); box-shadow: 0 1px 0 var(--sep); }   /* banda blanca: el título destaca sobre el fondo arena */
 .page-header-main { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; }
 .page-header-text { flex: 1 1 260px; min-width: 0; }
 .page-title { margin: 0; font: 700 clamp(1.75rem, 1.2rem + 2vw, 2.25rem)/1.1 var(--f-d); letter-spacing: -.028em; text-wrap: balance; overflow-wrap: anywhere; }
@@ -59,10 +64,10 @@
 .page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .page-header-actions:empty { display: none; }
 @media (max-width: 575.98px) { .page-header-actions { width: 100%; } .page-header-actions > .btn, .page-header-actions > .dropdown > .btn { flex: 1 1 auto; } }
-.page-content { flex: 1; width: 100%; padding: 12px 16px 28px; }
+.page-content { flex: 1; width: 100%; padding: 16px 16px 28px; }
 @media (min-width: 768px) {
-    .page-header { padding: 32px 32px 8px; }
-    .page-content { padding: 16px 32px 40px; }
+    .page-header { padding: 28px 32px 20px; }
+    .page-content { padding: 24px 32px 40px; }
 }
 
 /* ── Barra de pestañas flotante (móvil) ────────────────────────────────── */
@@ -179,3 +184,4 @@ a.ag-cell:hover { background: var(--surface2); color: var(--ink); }
     .main-content { margin-left: 0 !important; padding: 0 !important; }
     body { background: #fff; }
 }
+.sidebar-desktop .app-logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }

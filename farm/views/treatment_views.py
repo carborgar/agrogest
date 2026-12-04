@@ -24,7 +24,6 @@ from farm.services import (
 )
 from farm.templatetags.custom_filters import treatment_tone
 from farm.field_history import field_history
-from weather.availability import forecast_available
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +58,18 @@ class TreatmentListView(BaseSecureViewMixin, ListView):
         date_to = self.request.GET.get('date_to', default_to)
         # Elegir «Este año» a mano equivale al valor por defecto: no cuenta como filtro
         return date_from, date_to, date_from == default_from, date_to == default_to
+
+    @staticmethod
+    def _period_text(date_from, date_to):
+        """Rango a medida legible: «01/03/2026 – 01/04/2026», «Desde 01/03/2026», «Hasta …»."""
+        def fmt(value):
+            try:
+                return date.fromisoformat(value).strftime('%d/%m/%Y')
+            except (TypeError, ValueError):
+                return value
+        if date_from and date_to:
+            return f'{fmt(date_from)} – {fmt(date_to)}'
+        return f'Desde {fmt(date_from)}' if date_from else f'Hasta {fmt(date_to)}'
 
     @staticmethod
     def _period_presets(date_from, date_to):
@@ -188,6 +199,7 @@ class TreatmentListView(BaseSecureViewMixin, ListView):
         context['date_to_is_default'] = date_to_is_default
         context['period_presets'] = self._period_presets(date_from, date_to)
         context['period_label'] = next((p['label'] for p in context['period_presets'] if p['active']), None)
+        context['period_display'] = context['period_label'] or self._period_text(date_from, date_to)
         context['product_types'] = ProductType.ownership_objects.get_queryset_for_user(self.request.user)
         context['selected_product_types'] = selected_product_types
         # Contador de «Filtrar por producto» (en la plantilla, length|add con listas daba siempre 0)
@@ -292,9 +304,14 @@ class TreatmentDetailView(BaseSecureViewMixin, DetailView):
 
         # Cubas (solo pulverización con máquina y mojado; fertirrigación no lleva)
         context['load_info'] = self.object.calculate_machine_loads()
-        # Horas buenas de hoy en la hoja de trabajo (solo pendientes y si su parcela tiene previsión)
-        context['show_weather'] = not self.object.finish_date and forecast_available(
-            Field.objects.filter(pk=self.object.field_id))
+        # Cubas dibujadas en la hoja de trabajo: hasta 12 llenas (el resto, «+N») y la última con su nivel
+        load_info = context['load_info']
+        if load_info:
+            full = load_info['full_loads']
+            context['cuba_icons'] = range(min(full, 12))
+            context['cuba_icons_more'] = max(full - 12, 0)
+            capacity = self.object.machine.capacity
+            context['cuba_partial_pct'] = max(4, round(load_info['partial_water'] * 100 / capacity)) if capacity else 0
 
         # Tono de la pastilla de fecha: mismo criterio que los grupos del listado
         # 0 atrasado · 1 próximos 15 días · 2 más adelante · 3 completado

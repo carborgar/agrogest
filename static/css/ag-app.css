@@ -43,7 +43,7 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .tl-tab-count { font-weight: 700; color: var(--red); }
 .tl-search { position: relative; flex: 1 1 220px; min-width: 0; }
 .tl-search i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--ink3); font-size: .9rem; pointer-events: none; }
-.tl-search .form-control { min-height: 44px; padding-left: 2.3rem; border: 0; background: var(--fill); }
+.tl-search .form-control { min-height: 44px; padding-left: 2.3rem; border: 1px solid var(--sep); background: var(--surface); box-shadow: var(--e1); }
 .tl-search .form-control:focus { background: var(--surface); }
 .tl-filters-btn { position: relative; width: 44px; min-height: 44px; padding: 0; }
 .tl-filters-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--tint); color: #fff; font-size: .68rem; font-weight: 700; line-height: 19px; box-shadow: 0 0 0 2px var(--bg); }
@@ -121,17 +121,16 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 
 .tl-detail { padding: .25rem 1rem 1rem; background: var(--surface2); }
 .tl-detail-note { display: inline-block; margin-bottom: .6rem; padding: .3rem .6rem; border-radius: 8px; background: var(--fill2); color: var(--ink2); font-size: .8rem; font-weight: 600; }
-/* Periodo del listado: atajos + Desde/Hasta */
-.tl-period { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; margin-bottom: .35rem; }
-.tl-period .form-label { margin: 0 !important; }
-.tl-period-presets { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
-.tl-period-chip { min-height: 30px; padding: 0 .7rem; border: 0; border-radius: 7px; background: transparent; color: var(--ink2); font-size: .8rem; font-weight: 600; white-space: nowrap; }
-.tl-period-chip:hover { color: var(--ink); }
-.tl-period-chip.is-active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
-.tl-date-field { position: relative; }
+/* Periodo del listado: un campo con menú (atajos + fechas a medida) */
+.tl-period-menu { min-width: 16rem; max-height: none; }
+.tl-period-chip { display: flex; align-items: center; }
+.tl-period-chip .fa-check { visibility: hidden; color: var(--tint); }
+.tl-period-chip.is-active { font-weight: 600; }
+.tl-period-chip.is-active .fa-check { visibility: visible; }
+.tl-period-custom { display: flex; flex-direction: column; gap: .5rem; padding: .25rem .25rem .1rem; }
+.tl-date-field { position: relative; display: block; margin: 0; }
 .tl-date-field > span { position: absolute; top: 50%; left: .8rem; z-index: 1; color: var(--ink3); font-size: .78rem; font-weight: 600; pointer-events: none; transform: translateY(-50%); }
 .tl-date-field > .form-control { padding-left: 3.9rem; }
-@media (max-width: 767.98px) { .tl-period-presets { flex: 1 1 100%; } .tl-period-chip { flex: 1; min-height: 36px; } }
 
 /* Tabla de productos compartida (ag/_product_table.html): listado y detalle */
 .ag-ptable { width: 100%; font-variant-numeric: tabular-nums; }
@@ -264,7 +263,21 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
     .dt-layout--done > .dt-main { grid-area: main; } .dt-layout--done > .dt-side { grid-area: side; } .dt-layout--done > .dt-below { grid-area: below; }
 }
 .dt-hero { margin-bottom: 1rem; }
-@media (min-width: 768px) { .dt-hero { padding: 22px 24px 20px; } .dt-hero .ag-hero-facts dd { font-size: 1.6rem; } .dt-hero .ag-hero-act > * { flex: 0 1 auto; padding-inline: 20px; } }
+@media (min-width: 768px) { .dt-hero { padding: 22px 24px 20px; } .dt-hero .ag-hero-act > * { flex: 0 1 auto; padding-inline: 20px; } }
+/* Cubas dibujadas: llenas y la última con su nivel (--lvl) */
+.dt-cubas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.dt-cubas-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
+.dt-cuba { --lvl: 100%; position: relative; width: 30px; height: 40px; border-radius: 7px 7px 9px 9px; overflow: hidden; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.dt-cuba::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--lvl); background: linear-gradient(180deg, #7FD8FF, #3AA6E8); }
+.dt-cuba--part { box-shadow: inset 0 0 0 1.5px #FFB340; }
+.dt-cubas-more { align-self: center; color: #E5E5EA; font: 600 1rem var(--f-r); }
+.dt-cubas-txt { margin: 0; font: 400 1.15rem/1.3 var(--f-d); color: #E5E5EA; letter-spacing: -.01em; }
+.dt-cubas-txt b { font-weight: 700; color: #fff; }
+.dt-hero-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; padding-top: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.dt-hero-facts dt { font-size: .78rem; font-weight: 500; color: #A1A1A6; }
+.dt-hero-facts dd { margin: 2px 0 0; font: 600 1.35rem/1.1 var(--f-r); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dt-hero-facts dd.dt-hero-sub { margin-top: 3px; font: 400 .8rem var(--f); color: #A1A1A6; }
+@media (min-width: 768px) { .dt-cuba { width: 36px; height: 48px; } .dt-cubas-txt { font-size: 1.35rem; } .dt-hero-facts dd { font-size: 1.6rem; } }
 
 /* Datos del pendiente: rejilla de celdas */
 .dt-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }
@@ -550,7 +563,12 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-layout { display: flex; flex-direction: column; gap: 1.5rem; }
 .hm-col { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
 @media (min-width: 1200px) {
-    .hm-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); align-items: start; }
+    .hm-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    /* Derecha: producto y hecho comparten fila (caben de sobra); el tiempo, debajo a lo ancho */
+    .hm-col--side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "prod done" "wx wx"; align-items: start; }
+    .hm-a-prod { grid-area: prod; } .hm-a-done { grid-area: done; } .hm-a-wx { grid-area: wx; }
+    /* En media columna, los nombres se parten en dos líneas en vez de cortarse */
+    .hm-col--side .hm-prod-name b, .hm-col--side .hm-done .text-truncate { white-space: normal; }
 }
 
 /* Bloque oscuro «de instrumento» (componente): lo urgente del inicio y la hoja de trabajo del detalle */

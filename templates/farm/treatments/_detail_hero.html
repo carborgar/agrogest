@@ -1,26 +1,66 @@
 {% load custom_filters %}
-{# Pendiente: hoja de trabajo en el bloque oscuro. Lo que necesitas para salir a tratar, de un vistazo. #}
+{% comment %}
+Pendiente: hoja de trabajo en el bloque oscuro. Lo primero, cuántas cubas hay que preparar
+(dibujadas: llenas y la última con su nivel); debajo, agua, productos y coste.
+{% endcomment %}
 {% with days=treatment.date|days_from_today %}
 <section aria-labelledby="dtHeroTitle" class="ag-hero dt-hero">
     <div class="ag-hero-top">
         <span class="ag-hero-pill ag-hero-pill--{{ tone }}">
-            <i aria-hidden="true" class="fa {% if tone == 0 %}fa-triangle-exclamation{% else %}fa-clock{% endif %}"></i>{% if days == 0 %}Hoy{% else %}{% if tone == 0 %}Atrasado{% else %}Programado{% endif %} · {{ treatment.date|relative_days }}{% endif %}
+            <i aria-hidden="true" class="fa {% if tone == 0 %}fa-triangle-exclamation{% else %}fa-clock{% endif %}"></i>{{ treatment.date|date:"l j b"|capfirst }} · {% if days == 0 %}hoy{% elif days < 0 %}{{ days|cut:"-" }} día{{ days|cut:"-"|pluralize }} de retraso{% elif days == 1 %}mañana{% else %}en {{ days }} días{% endif %}
         </span>
-        <span class="ag-hero-when">{{ treatment.date|date:"l j \d\e F"|capfirst }}</span>
     </div>
+
+    {% if load_info %}
+    <div class="dt-cubas">
+        <div aria-hidden="true" class="dt-cubas-row">
+            {% for _ in cuba_icons %}<span class="dt-cuba"></span>{% endfor %}
+            {% if cuba_icons_more %}<span class="dt-cubas-more">+{{ cuba_icons_more }}</span>{% endif %}
+            {% if load_info.partial_load %}<span class="dt-cuba dt-cuba--part" style="--lvl: {{ cuba_partial_pct }}%"></span>{% endif %}
+            {% if not load_info.full_loads and not load_info.partial_load %}<span class="dt-cuba dt-cuba--part" style="--lvl: 4%"></span>{% endif %}
+        </div>
+        <h2 class="dt-cubas-txt" id="dtHeroTitle">
+            {% if load_info.full_loads %}
+            <b>{{ load_info.full_loads }} cuba{{ load_info.full_loads|pluralize }} llena{{ load_info.full_loads|pluralize }}</b> de {{ treatment.machine.capacity }} L{% if load_info.partial_load %}<br><b>+ 1 cuba</b> de {{ load_info.partial_water }} L{% endif %}
+            {% elif load_info.partial_load %}
+            <b>1 cuba</b> de {{ load_info.partial_water }} L
+            {% else %}
+            <b>Menos de 50 L</b> de caldo
+            {% endif %}
+        </h2>
+    </div>
+    {% else %}
     <h2 class="visually-hidden" id="dtHeroTitle">Resumen para preparar</h2>
-    {% if treatment.is_partial_treatment and treatment.zone_notes %}<p class="ag-hero-sub m-0"><i aria-hidden="true" class="fa fa-location-dot me-1"></i>Zona: {{ treatment.zone_notes }}</p>{% endif %}
-    <dl class="ag-hero-facts">
+    {% endif %}
+
+    <dl class="dt-hero-facts">
         {% if load_info %}
-        <div><dt>{% if load_info.full_loads and load_info.partial_load %}{{ load_info.full_loads }} llena{{ load_info.full_loads|pluralize }} + 1 de {{ load_info.partial_water }} L{% elif load_info.full_loads %}de {{ treatment.machine.capacity }} L{% else %}de {{ load_info.partial_water }} L{% endif %}</dt>
-            <dd>{{ load_info.full_loads|add:load_info.partial_load|default:1 }} cuba{{ load_info.full_loads|add:load_info.partial_load|default:1|pluralize }}</dd></div>
-        <div><dt>de agua · {{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</dt><dd>{{ load_info.total_water }} L</dd></div>
+        <div>
+            <dt>Agua</dt>
+            <dd>{{ load_info.total_water }} L</dd>
+            <dd class="dt-hero-sub">{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha × {{ treatment.effective_area }} ha{% if treatment.is_partial_treatment %} (de {{ treatment.field.area }}){% endif %}</dd>
+        </div>
+        {% else %}
+        <div>
+            <dt>Superficie</dt>
+            <dd>{{ treatment.effective_area }} ha</dd>
+            {% if treatment.is_partial_treatment %}<dd class="dt-hero-sub">de {{ treatment.field.area }} ha</dd>{% endif %}
+        </div>
         {% endif %}
-        <div><dt>{% if treatment.is_partial_treatment %}de {{ treatment.field.area }} ha{% else %}superficie{% endif %}</dt><dd>{{ treatment.effective_area }} ha</dd></div>
-        <div><dt>producto{{ products|length|pluralize }}</dt><dd>{{ products|length }}</dd></div>
-        {% if has_prices %}<div><dt>coste previsto</dt><dd>{{ total_cost|floatformat:"2" }} €</dd></div>{% endif %}
+        <div>
+            <dt>Productos</dt>
+            <dd>{{ products|length }}</dd>
+        </div>
+        {% if has_prices %}
+        <div>
+            <dt>Coste previsto</dt>
+            <dd>{{ total_cost|floatformat:"2" }} €</dd>
+            <dd class="dt-hero-sub">{{ cost_per_ha|floatformat:"2" }} €/ha</dd>
+        </div>
+        {% endif %}
     </dl>
-    <p class="ag-hero-wx m-0" data-wx-field="{{ treatment.field_id }}" hidden></p>
+    {% if treatment.is_partial_treatment and treatment.zone_notes %}<p class="ag-hero-sub m-0"><i aria-hidden="true" class="fa fa-location-dot me-1"></i>Zona: {{ treatment.zone_notes }}</p>{% endif %}
+
     <div class="ag-hero-act d-none d-md-flex">
         <button class="btn btn-light" onclick="finishTreatment_{{ treatment.id }}()" type="button"><i aria-hidden="true" class="fa fa-check me-2"></i>Marcar como hecho</button>
         <a class="btn btn-glass" href="{% url 'treatment-instructions' treatment.id %}"><i aria-hidden="true" class="fa fa-print me-2"></i>Instrucciones para el operador</a>

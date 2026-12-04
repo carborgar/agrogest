@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load custom_filters static_versioned %}
+{% load custom_filters %}
 
 {% block title %}{{ treatment.name }}{% endblock %}
 
@@ -86,17 +86,6 @@
 {% endblock %}
 
 {% block extra_js %}
-{% if show_weather %}
-<script src="{% static_v 'js/weather.js' %}"></script>
-<script>
-    // Horas buenas de hoy en la parcela (si tiene previsión); la línea sigue oculta si no
-    document.addEventListener('DOMContentLoaded', () => {
-        AgroWeather.load('{% url 'api-weather-summary' %}')
-            .then(data => AgroWeather.fillTodayLines(document, data.municipalities || []))
-            .catch(() => {});
-    });
-</script>
-{% endif %}
 <script>
     function confirmDeleteTreatment(name, url) {
         showConfirm({

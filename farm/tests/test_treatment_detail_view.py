@@ -137,6 +137,21 @@ class TestTreatmentDetailView:
                                      applied_area=1.0, zone_notes='Filas 1 a 10')
 
         _, html = _html(client, t)
-        hero = html.split('dt-hero')[1].split('</section>')[0]
+        hero = html.split('class="ag-hero dt-hero"')[1].split('</section>')[0]
 
         assert 'Zona: Filas 1 a 10' in hero
+
+    def test_work_sheet_draws_full_and_partial_loads(self, setup):
+        client, org, field = setup   # 2,2 ha × 1500 L = 3300 L → 1 llena de 2000 + 1 de 1300
+        machine = MachineFactory(organization=org, capacity=2000)
+        t = SprayingTreatmentFactory(organization=org, field=field, machine=machine, water_per_ha=1500, date=_days(2))
+        SprayingTreatmentProductFactory(treatment=t, product=SprayingProductFactory(organization=org))
+
+        response, html = _html(client, t)
+        hero = html.split('class="ag-hero dt-hero"')[1].split('</section>')[0]
+
+        assert list(response.context['cuba_icons']) == [0]
+        assert response.context['cuba_partial_pct'] == 65
+        assert hero.count('class="dt-cuba"') == 1 and '--lvl: 65%' in hero
+        assert '<b>1 cuba llena</b> de 2000 L' in hero and '<b>+ 1 cuba</b> de 1300 L' in hero
+        assert '1500 L/ha × 2.2 ha' in hero or '1500 L/ha × 2,2 ha' in hero

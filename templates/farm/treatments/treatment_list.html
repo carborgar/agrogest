@@ -69,7 +69,7 @@
                 </div>
 
                 {# Tipo #}
-                <div class="col-12 col-md-6 col-xl-2">
+                <div class="col-12 col-md-6 col-xl-3">
                     <label class="form-label small fw-semibold text-muted mb-1">
                         <i class="fa fa-droplet me-1"></i>Tipo
                     </label>
@@ -94,30 +94,35 @@
                     </div>
                 </div>
 
-                {# Fechas: atajos de periodo + Desde/Hasta editables #}
-                <div class="col-12 col-md-8 col-xl-5">
-                    <div class="tl-period">
-                        <span class="form-label small fw-semibold text-muted mb-1" id="periodLabel"><i class="fa fa-calendar me-1"></i>Periodo</span>
-                        <div aria-labelledby="periodLabel" class="tl-period-presets" role="group">
+                {# Periodo: un solo campo; el menú trae los atajos y, en «Personalizado», Desde/Hasta #}
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label small fw-semibold text-muted mb-1" for="periodBtn">
+                        <i class="fa fa-calendar me-1"></i>Periodo
+                    </label>
+                    <div class="dropdown filter-check-dropdown tl-period w-100">
+                        <button aria-expanded="false" class="btn btn-outline-secondary dropdown-toggle w-100 text-start filter-dd-btn{% if not date_from_is_default or not date_to_is_default %} filter-dd-btn--active{% endif %}"
+                                data-bs-auto-close="outside" data-bs-toggle="dropdown" id="periodBtn" type="button">
+                            <span class="filter-dd-label">{{ period_display }}</span>
+                        </button>
+                        <div class="dropdown-menu filter-dd-menu tl-period-menu p-2">
                             {% for p in period_presets %}
-                            <button aria-pressed="{{ p.active|yesno:'true,false' }}" class="tl-period-chip{% if p.active %} is-active{% endif %}" data-from="{{ p.from }}" data-to="{{ p.to }}" type="button">{{ p.label }}</button>
+                            <button aria-pressed="{{ p.active|yesno:'true,false' }}" class="dropdown-item tl-period-chip{% if p.active %} is-active{% endif %}" data-from="{{ p.from }}" data-to="{{ p.to }}" type="button">
+                                {{ p.label }}<i aria-hidden="true" class="fa fa-check ms-auto"></i>
+                            </button>
                             {% endfor %}
-                        </div>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-12 col-sm-6">
-                            <label class="visually-hidden" for="date_from">Desde</label>
-                            <div class="tl-date-field"><span aria-hidden="true">Desde</span><input class="form-control" id="date_from" name="date_from" type="date" value="{{ date_from }}"></div>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <label class="visually-hidden" for="date_to">Hasta</label>
-                            <div class="tl-date-field"><span aria-hidden="true">Hasta</span><input class="form-control" id="date_to" name="date_to" type="date" value="{{ date_to }}"></div>
+                            <hr class="dropdown-divider">
+                            <div class="tl-period-custom">
+                                <span class="small fw-semibold text-muted">Personalizado</span>
+                                <label class="tl-date-field"><span>Desde</span><input class="form-control" id="date_from" name="date_from" type="date" value="{{ date_from }}"></label>
+                                <label class="tl-date-field"><span>Hasta</span><input class="form-control" id="date_to" name="date_to" type="date" value="{{ date_to }}"></label>
+                                <button class="btn btn-primary btn-sm w-100" type="submit">Aplicar fechas</button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {# Acciones #}
-                <div class="col-12 col-md-4 col-xl-2 d-flex gap-2 align-items-end order-last order-md-0">
+                <div class="col-12 col-md-6 col-xl-3 d-flex gap-2 align-items-end order-last order-md-0">
                     <button class="btn btn-primary flex-fill" type="submit">
                         <i class="fa fa-filter me-1"></i>Filtrar
                     </button>
@@ -230,7 +235,7 @@
         {% endif %}
         {% if not date_from_is_default or not date_to_is_default %}
         <span class="filter-active-chip">
-            <i class="fa fa-calendar me-1"></i>{% if period_label %}{{ period_label }}{% else %}{% if date_from %}{{ date_from }}{% endif %}{% if date_from and date_to %} → {% endif %}{% if date_to %}{{ date_to }}{% endif %}{% endif %}
+            <i class="fa fa-calendar me-1"></i>{{ period_display }}
         </span>
         {% endif %}
     </div>
