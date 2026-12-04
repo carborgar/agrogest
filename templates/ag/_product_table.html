@@ -14,8 +14,8 @@ Tabla de productos de un tratamiento (escritorio). La usan el desplegable del li
             <th class="ag-ptable-n" scope="col"><span class="visually-hidden">Orden</span></th>
             <th scope="col">Producto</th>
             <th class="text-end" scope="col">Dosis</th>
-            {% if not cost and show_full %}<th class="ag-ptable-load text-end" scope="col"><span aria-hidden="true" class="dt-cbadge dt-cbadge--sm"><span>×{{ loads.full_loads }}</span></span>{{ loads.full_loads }} cuba{{ loads.full_loads|pluralize }} llena{{ loads.full_loads|pluralize }}<small>{{ capacity }} L{% if loads.full_loads > 1 %} cada una{% endif %}</small></th>{% endif %}
-            {% if not cost and show_last %}<th class="ag-ptable-load text-end" scope="col"><span aria-hidden="true" class="dt-cbadge dt-cbadge--sm" style="--fill: {% widthratio loads.partial_water capacity 100 %}%"><span>×1</span></span>{% if show_full %}Última cuba{% else %}Cuba única{% endif %}<small>{{ loads.partial_water }} L de agua</small></th>{% endif %}
+            {% if not cost and show_full %}<th class="ag-ptable-load text-end" scope="col">{{ loads.full_loads }} cuba{{ loads.full_loads|pluralize }} llena{{ loads.full_loads|pluralize }}<small>{{ capacity }} L{% if loads.full_loads > 1 %} cada una{% endif %}</small></th>{% endif %}
+            {% if not cost and show_last %}<th class="ag-ptable-load text-end" scope="col">{% if show_full %}Última cuba{% else %}Cuba única{% endif %}<small>{{ loads.partial_water }} L de agua</small></th>{% endif %}
             <th class="text-end" scope="col">Total</th>
             {% if cost %}<th class="text-end" scope="col">Coste</th>{% endif %}
         </tr>

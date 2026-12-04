@@ -145,14 +145,12 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .ag-ptable-n { width: 1%; padding-right: 0 !important; }
 .ag-ptable-name b { display: block; font-weight: 600; }
 .ag-ptable-name small { display: block; color: var(--ink3); font-size: .8rem; }
-.ag-ptable-load .dt-cbadge { margin: 0 0 .3rem auto; }
 .ag-ptable-qty { font: 600 1.12rem var(--f-r); color: var(--ink); white-space: nowrap; letter-spacing: -.01em; }
 .ag-ptable-qty small, .ag-ptable-sub small { font: 500 .78rem var(--f); color: var(--ink3); }
 .ag-ptable-sub { color: var(--ink2); white-space: nowrap; }
 .ag-ptable--sm { font-size: .9rem; }
 .ag-ptable--sm td { padding-block: .5rem; }
 .ag-ptable--sm .ag-ptable-qty { font-size: 1rem; }
-.ag-ptable--sm .ag-ptable-load .dt-cbadge { display: none; }
 .tl-ptable { overflow: hidden; border-radius: 14px; background: var(--surface); box-shadow: var(--e1); }
 .tl-plist { display: flex; flex-direction: column; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .tl-plist li { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
@@ -174,11 +172,16 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 }
 
 /* ════════ DETALLE (dt-*) ════════ */
-.dt-title { display: inline-flex; align-items: center; gap: .75rem; }
+.dt-title { display: flex; align-items: center; gap: .75rem; }   /* flex de bloque: inline-flex se alinea a la línea base y añadía ~20 px a la cabecera */
+/* La pastilla de fecha no debe ensanchar la cabecera: misma altura que la línea del título */
+.dt-title > .dt-date { width: 2.75rem; height: 2.75rem; margin-block: -.15rem; border-radius: 11px; }
+.dt-title > .dt-date b { font-size: 1.2rem; }
+.dt-title > .dt-date small { margin-bottom: 1px; font-size: .58rem; }
 .dt-date { flex: none; display: inline-flex; flex-direction: column-reverse; align-items: center; justify-content: center; width: 3.2rem; height: 3.4rem; border-radius: 13px; background: var(--surface); box-shadow: var(--e1); line-height: 1; color: var(--ink); }
 .dt-date b { font: 600 1.45rem var(--f-r); }
 .dt-date small { margin-bottom: 2px; font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink3); }
 .dt-status { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 999px; font-size: .82rem; font-weight: 600; }
+.page-subtitle .dt-status { padding-block: .1rem; }   /* en la cabecera, del alto de la línea de texto */
 .dt-tone-0 { background: var(--red-bg); color: var(--red); }
 .dt-tone-1 { background: var(--orange-bg); color: var(--orange); }
 .dt-tone-2 { background: var(--neutral-bg); color: var(--ink2); }
@@ -235,11 +238,6 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .dt-load-head small { font-size: .82rem; color: var(--ink3); }
 .dt-load .dt-list li { padding-inline: 0; }
 .dt-load .dt-list li + li::before { left: 0; }
-.dt-cbadge { position: relative; display: grid; place-items: center; place-content: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--fill2); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .08); overflow: hidden; }
-.dt-cbadge::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 100%); background: rgba(10, 99, 209, .2); }
-.dt-cbadge > span { position: relative; font: 700 1.25rem var(--f-r); color: var(--tint); font-variant-numeric: tabular-nums; }
-.dt-cbadge--sm { display: inline-grid; width: 28px; height: 28px; border-radius: 8px; margin-right: .45rem; vertical-align: middle; }
-.dt-cbadge--sm > span { font-size: .72rem; color: #06438F; }
 
 /* Barra de acciones del detalle: en móvil flota abajo (encima de la barra de pestañas); en escritorio va en la cabecera */
 @media (max-width: 767.98px) {
@@ -550,9 +548,9 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 /* ════════ INICIO (hm-*) ════════
    Orden por importancia (decisión del 4/12, sustituye a la del 28/10): atrasados o lo siguiente en el
    bloque oscuro, «Qué toca», tiempo, producto que hará falta y «Hecho últimamente». */
-.hm-chips { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: -.25rem 0 1rem; }
-.hm-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .15rem; border: 0; background: none; color: var(--ink2); font-size: .98rem; white-space: nowrap; }
-.hm-chip:hover { color: var(--ink); }
+.hm-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.hm-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .9rem 0 .85rem; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--e1); color: var(--ink2); font-size: .95rem; white-space: nowrap; }
+.hm-chip:hover { color: var(--ink); box-shadow: var(--e2); }
 .hm-chip > i { font-size: .65rem; color: var(--ink3); }
 .hm-chip-count { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hm-chip-count::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dc, #AEAEB2); }

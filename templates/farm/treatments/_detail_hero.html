@@ -36,11 +36,23 @@ Pendiente: hoja de trabajo en el bloque oscuro. Lo primero, cuántas cubas hay q
     <dl class="dt-hero-facts">
         {% if load_info %}
         <div>
-            <dt>Agua</dt>
+            <dt>Mojado</dt>
+            <dd>{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</dd>
+            {% if treatment.water_changed %}<dd class="dt-hero-sub">previsto {{ treatment.water_per_ha|floatformat:"0" }} L/ha</dd>{% endif %}
+        </div>
+        <div>
+            <dt>Agua total</dt>
             <dd>{{ load_info.total_water }} L</dd>
-            <dd class="dt-hero-sub">{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha × {{ treatment.effective_area }} ha{% if treatment.is_partial_treatment %} (de {{ treatment.field.area }} ha){% endif %}</dd>
+            <dd class="dt-hero-sub">en {{ treatment.effective_area }} ha{% if treatment.is_partial_treatment %} de {{ treatment.field.area }}{% endif %}</dd>
         </div>
         {% else %}
+        {% if treatment.is_spraying and treatment.water_per_ha %}
+        <div>
+            <dt>Mojado</dt>
+            <dd>{{ treatment.display_water_per_ha|floatformat:"0" }} L/ha</dd>
+            {% if treatment.water_changed %}<dd class="dt-hero-sub">previsto {{ treatment.water_per_ha|floatformat:"0" }} L/ha</dd>{% endif %}
+        </div>
+        {% endif %}
         <div>
             <dt>Superficie</dt>
             <dd>{{ treatment.effective_area }} ha</dd>

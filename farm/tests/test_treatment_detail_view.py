@@ -154,7 +154,8 @@ class TestTreatmentDetailView:
         assert response.context['cuba_partial_pct'] == 65
         assert hero.count('class="dt-cuba"') == 1 and '--lvl: 65%' in hero
         assert '<b>1 cuba llena</b> de 2000 L' in hero and '<b>+ 1 cuba</b> de 1300 L' in hero
-        assert '1500 L/ha × 2.2 ha' in hero or '1500 L/ha × 2,2 ha' in hero
+        assert '<dt>Mojado</dt>' in hero and '1500 L/ha' in hero
+        assert '<dt>Agua total</dt>' in hero and '3300 L' in hero
 
     def test_work_sheet_with_many_loads_and_tiny_volume(self, setup):
         client, org, field = setup
