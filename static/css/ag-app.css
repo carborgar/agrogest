@@ -559,18 +559,22 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-chip-count--1 { --dc: #FF9F0A; }
 .hm-chip-count--2, .hm-chip-count--none { --dc: #AEAEB2; }
 
-/* Inicio: lo que hay que hacer a la izquierda (atrasados/siguiente + Qué toca); lo informativo a la
-   derecha (tiempo, producto, hecho). En móvil se apila en ese mismo orden. */
+/* Inicio: en móvil, apilado por importancia (atrasados/siguiente, Qué toca, tiempo, producto, hecho);
+   en escritorio, filas alineadas. */
 .hm-layout { display: flex; flex-direction: column; gap: 1.5rem; }
-.hm-col { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.hm-a-side { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
 @media (min-width: 1200px) {
-    .hm-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-    /* Derecha: producto y hecho comparten fila (caben de sobra); el tiempo, debajo a lo ancho */
-    .hm-col--side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "prod done" "wx wx"; align-items: start; }
-    .hm-a-prod { grid-area: prod; } .hm-a-done { grid-area: done; } .hm-a-wx { grid-area: wx; }
-    .hm-col--side:not(:has(.hm-a-wx)) { grid-template-areas: "prod done"; }
-    /* En media columna, los nombres se parten en dos líneas en vez de cortarse */
-    .hm-col--side .hm-prod-name b, .hm-col--side .hm-done .text-truncate { white-space: normal; }
+    /* Filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; cada fila acaba a la misma altura */
+    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-areas: "hero wx" "todo side"; align-items: stretch; }
+    .hm-layout--no-hero { grid-template-areas: "todo wx" "todo side"; }
+    .hm-layout--no-wx { grid-template-areas: "hero side" "todo side"; }
+    .hm-layout--no-hero.hm-layout--no-wx { grid-template-areas: "todo side"; }
+    .hm-a-hero { grid-area: hero; } .hm-a-todo { grid-area: todo; } .hm-a-wx { grid-area: wx; } .hm-a-side { grid-area: side; }
+    .hm-a-hero, .hm-a-todo, .hm-a-wx { display: flex; flex-direction: column; min-width: 0; }
+    .hm-a-hero > .ag-hero, .hm-a-todo > .card, .hm-a-wx > .hm-weather, .hm-a-wx .card { flex: 1; }
+    .hm-a-wx > .hm-weather { display: flex; flex-direction: column; }
+    /* El último de la columna derecha se estira hasta el final de la fila */
+    .hm-a-side > :last-child { flex: 1; display: flex; flex-direction: column; } .hm-a-side > :last-child > .card { flex: 1; }
 }
 
 /* Bloque oscuro «de instrumento» (componente): lo urgente del inicio y la hoja de trabajo del detalle */

@@ -27,11 +27,11 @@
 
 {% comment %}
 Orden por importancia (en móvil, apilado igual): 1) atrasados o lo siguiente, 2) Qué toca, 3) tiempo,
-4) producto que vas a necesitar, 5) hecho últimamente. Escritorio: lo que hay que hacer a la izquierda;
-a la derecha producto y hecho en una fila y el tiempo debajo.
+4) producto que vas a necesitar, 5) hecho últimamente.
+Escritorio, en filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; las tarjetas de
+una fila terminan a la misma altura.
 {% endcomment %}
-<div class="hm-layout">
-<div class="hm-col hm-col--main">
+<div class="hm-layout{% if not hero_first %} hm-layout--no-hero{% endif %}{% if not show_weather %} hm-layout--no-wx{% endif %}">
     {% if hero_first %}
     <div class="hm-a-hero">{% include "farm/fields/_dashboard_hero.html" %}</div>
     {% endif %}
@@ -76,9 +76,6 @@ a la derecha producto y hecho en una fila y el tiempo debajo.
         </section>
     </div>
 
-</div>
-
-<div class="hm-col hm-col--side">
     {% if show_weather %}
     {# ── Tiempo: una línea por municipio con las horas buenas; las horas, a un toque ── #}
     <div class="hm-a-wx">
@@ -103,6 +100,7 @@ a la derecha producto y hecho en una fila y el tiempo debajo.
     {% endif %}
 
 
+    <div class="hm-a-side">
     {# ── Producto ── #}
     <div class="hm-a-prod">
 
@@ -153,7 +151,7 @@ a la derecha producto y hecho en una fila y el tiempo debajo.
             {% endfor %}
         </section>
     </div>
-</div>
+    </div>
 </div>
 
 {# ── Cómo van las parcelas: los últimos 3 hechos de cada una, para ver qué tanda va por delante ── #}
