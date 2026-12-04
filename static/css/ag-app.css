@@ -565,14 +565,20 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-a-side { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
 @media (min-width: 1200px) {
     /* Filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; cada fila acaba a la misma altura */
-    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-areas: "hero wx" "todo side"; align-items: stretch; }
+    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-areas: "hero wx" "todo side"; }
     .hm-layout--no-hero { grid-template-areas: "todo wx" "todo side"; }
     .hm-layout--no-wx { grid-template-areas: "hero side" "todo side"; }
     .hm-layout--no-hero.hm-layout--no-wx { grid-template-areas: "todo side"; }
     .hm-a-hero { grid-area: hero; } .hm-a-todo { grid-area: todo; } .hm-a-wx { grid-area: wx; } .hm-a-side { grid-area: side; }
     .hm-a-hero, .hm-a-todo, .hm-a-wx { display: flex; flex-direction: column; min-width: 0; }
-    .hm-a-hero > .ag-hero, .hm-a-todo > .card, .hm-a-wx > .hm-weather, .hm-a-wx .card { flex: 1; }
-    .hm-a-wx > .hm-weather { display: flex; flex-direction: column; }
+    .hm-a-hero > .ag-hero, .hm-a-todo > .card, .hm-a-wx > .hm-weather { flex: 1; }
+    .hm-a-hero .ag-hero-act { margin-top: auto; }
+    /* El tiempo no marca el alto de la fila (manda el bloque oscuro): si crece (varios municipios,
+       «Por horas»), hace scroll dentro y no empuja «Qué toca» */
+    .hm-layout:not(.hm-layout--no-hero) .hm-a-wx { contain: size; }
+    .hm-layout:not(.hm-layout--no-hero) .hm-a-wx > .hm-weather { min-height: 0; overflow-y: auto; border-radius: var(--r-card); }
+    /* En la columna estrecha, los nombres se parten en dos líneas en vez de cortarse */
+    .hm-a-side .hm-prod-name b, .hm-a-side .hm-done .text-truncate { white-space: normal; }
     /* El último de la columna derecha se estira hasta el final de la fila */
     .hm-a-side > :last-child { flex: 1; display: flex; flex-direction: column; } .hm-a-side > :last-child > .card { flex: 1; }
 }
@@ -623,7 +629,7 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-card-link { display: flex; align-items: center; gap: .6rem; min-height: 50px; margin-top: auto; padding: 0 1rem; box-shadow: inset 0 .5px 0 var(--sep); font-size: .98rem; font-weight: 500; }
 
 /* Tiempo para tratar: tira de horas; color + icono + cifra para cada hora */
-.hm-weather { display: flex; flex-direction: column; gap: .75rem; height: 100%; }
+.hm-weather { display: flex; flex-direction: column; gap: .75rem; }
 .hm-weather > :last-child { flex: 1; }
 .hm-skel-strip { display: block; width: 100%; height: 6.4rem; border-radius: 10px; }
 .hm-wx-day { padding: .75rem 1rem .5rem; }

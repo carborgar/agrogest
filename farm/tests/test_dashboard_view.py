@@ -370,3 +370,16 @@ class TestDashboardHero:
         html = _get(client).content.decode()
 
         assert 'Agrupados los 4 más antiguos de 6' in html
+
+
+@pytest.mark.django_db
+class TestDashboardLayout:
+
+    def test_layout_variants(self, setup):
+        client, org, field, machine = setup
+        html = _get(client).content.decode()
+        assert 'hm-layout hm-layout--no-hero hm-layout--no-wx' in html   # sin trabajo ni tiempo
+
+        _spray(org, field, machine, date=_days(-1))
+        html = _get(client).content.decode()
+        assert 'class="hm-layout hm-layout--no-wx"' in html
