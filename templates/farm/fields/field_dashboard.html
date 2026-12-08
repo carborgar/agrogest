@@ -26,8 +26,8 @@
 </nav>
 
 {% comment %}
-Orden por importancia (en móvil, apilado igual): 1) atrasados o lo siguiente, 2) Qué toca, 3) tiempo,
-4) producto que vas a necesitar, 5) hecho últimamente.
+Orden por importancia en móvil: 1) atrasados o lo siguiente, 2) Qué toca, 3) producto que vas a
+necesitar, 4) tiempo, 5) hecho últimamente (con `order` en el CSS; el HTML sigue el orden del escritorio).
 Escritorio, en filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; las tarjetas de
 una fila terminan a la misma altura.
 {% endcomment %}
@@ -178,42 +178,39 @@ una fila terminan a la misma altura.
 {% if show_weather %}
 <script src="{% static_v 'js/weather.js' %}"></script>
 <script>
-    // Misma llamada y mismos niveles que El Tiempo (AgroWeather); aquí solo hoy y mañana, por horas.
+    // Misma llamada y mismos niveles que El Tiempo (AgroWeather). Por municipio, una tira por horas que se
+    // desliza en horizontal de hoy a los días siguientes; el nombre del día se queda fijo mientras pasan sus horas.
     document.addEventListener('DOMContentLoaded', function () {
         const box = document.getElementById('hmWeather');
         if (!box) return;
         const { esc, hh } = AgroWeather;
         const deg = (t) => t === null || t === undefined ? '–' : Math.round(t) + '°';
         const LEVEL = { ok: 'buena', warn: 'dudosa', bad: 'mala' };
+        const WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
         const now = new Date();
         const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        const LABELS = { [AgroWeather.localDate(now)]: 'Hoy', [AgroWeather.localDate(tomorrow)]: 'Mañana' };
+        const dayName = (iso) => {
+            if (iso === AgroWeather.localDate(now)) return 'Hoy';
+            if (iso === AgroWeather.localDate(tomorrow)) return 'Mañana';
+            const [y, m, d] = iso.split('-').map(Number);
+            return `${WD[new Date(y, m - 1, d).getDay()]} ${d}`;
+        };
 
         const day = (d) => {
             const hours = AgroWeather.upcomingHours(d, now);
+            const name = dayName(d.date);
             const cells = hours.map(h => {
                 const hr = AgroWeather.hourOf(h);
                 const wind = Math.round(h.wind_speed);
                 const rain = h.precipitation_probability;
-                return `<div class="hm-h hm-h--${h.level}" title="${hh(hr)} · hora ${LEVEL[h.level]} · ${deg(h.temperature)} · viento ${wind} km/h · lluvia ${rain} %">
+                return `<div class="hm-h hm-h--${h.level}" title="${esc(name)} ${hh(hr)} · hora ${LEVEL[h.level]} · ${deg(h.temperature)} · viento ${wind} km/h · lluvia ${rain} %">
                     <span>${hr}</span><em>${deg(h.temperature)}</em><b>${wind}</b><i>${rain}</i>
                 </div>`;
             }).join('');
-            const aria = LABELS[d.date] + ': ' + hours.map(h =>
-                `${hh(AgroWeather.hourOf(h))} ${deg(h.temperature)}, viento ${Math.round(h.wind_speed)} km/h, lluvia ${h.precipitation_probability} %`).join('; ');
-            return `<div class="hm-wx-day">
-                <div class="hm-wx-day-head"><b>${LABELS[d.date]}</b></div>
-                <div class="hm-hours-wrap" role="img" aria-label="${esc(aria)}">
-                    <div class="hm-h-labels" aria-hidden="true">
-                        <span><i class="fa fa-clock"></i>Hora</span>
-                        <span><i class="fa fa-temperature-half"></i>Temp.</span>
-                        <span><i class="fa fa-wind"></i>Viento km/h</span>
-                        <span><i class="fa fa-droplet"></i>Lluvia %</span>
-                    </div>
-                    <div class="hm-hours">${cells}</div>
-                </div>
-            </div>`;
+            const aria = name + ': ' + hours.map(h =>
+                `${hh(AgroWeather.hourOf(h))} hora ${LEVEL[h.level]}, ${deg(h.temperature)}, viento ${Math.round(h.wind_speed)} km/h, lluvia ${h.precipitation_probability} %`).join('; ');
+            return `<div class="hm-day" role="img" aria-label="${esc(aria)}"><div class="hm-day-name" aria-hidden="true">${esc(name)}</div><div class="hm-day-hours" aria-hidden="true">${cells}</div></div>`;
         };
 
         // Si falla, se dice en vez de quitar la tarjeta: así no parece que no haya tiempo (y la tarjeta mantiene su altura)
@@ -229,15 +226,8 @@ una fila terminan a la misma altura.
                     <span>${esc(msg)}</span>
                 </div>            </section>`;
 
-        // Una fila por municipio: hoy y mañana en una línea cada uno; el detalle por horas, plegado
-        const line = (d) => {
-            const windows = AgroWeather.okWindows(AgroWeather.upcomingHours(d, now));
-            return `<div class="hm-wx-line"><span class="hm-wx-lbl">${LABELS[d.date]}</span>${windows.length
-                ? `<span class="hm-wx-win hm-wx-win--ok">${windows.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</span>`
-                : '<span class="hm-wx-win hm-wx-win--none">Sin horas buenas</span>'}</div>`;
-        };
         const muni = (m) => {
-            const days = m.daily.filter(d => LABELS[d.date] && AgroWeather.upcomingHours(d, now).length);
+            const days = m.daily.filter(d => AgroWeather.upcomingHours(d, now).length);
             if (!days.length) return '';
             const updated = AgroWeather.updatedNote(m);
             const updatedHtml = !updated ? '' : m.stale
@@ -245,16 +235,15 @@ una fila terminan a la misma altura.
                 : `<small>${esc(updated)}</small>`;
             return `<div class="hm-wx-muni" aria-label="Tiempo para tratar en ${esc(m.name)}" role="group">
                 <div class="hm-wx-muni-head"><b>${esc(m.name)}</b><span>${m.fields.length} parcela${m.fields.length === 1 ? '' : 's'}</span>${updatedHtml}</div>
-                ${days.map(line).join('')}
-                <details class="hm-wx-more">
-                    <summary>Por horas</summary>
-                    ${days.map(day).join('')}
-                    <div class="hm-legend" aria-hidden="true">
-                        <span><i class="hm-sw hm-sw--ok"></i>Buena: viento ≤ 20 km/h y lluvia &lt; 20 %</span>
-                        <span><i class="hm-sw hm-sw--warn"></i>Dudosa</span>
-                        <span><i class="hm-sw hm-sw--bad"></i>Mala: viento &gt; 25 km/h o lluvia ≥ 50 %</span>
+                <div class="hm-hours-wrap">
+                    <div class="hm-h-labels" aria-hidden="true">
+                        <span><i class="fa fa-clock"></i>Hora</span>
+                        <span><i class="fa fa-temperature-half"></i>Temp.</span>
+                        <span><i class="fa fa-wind"></i>Viento</span>
+                        <span><i class="fa fa-droplet"></i>Lluvia %</span>
                     </div>
-                </details>
+                    <div class="hm-hours" tabindex="0" aria-label="Previsión por horas en ${esc(m.name)}" role="group">${days.map(day).join('')}</div>
+                </div>
             </div>`;
         };
         const card = (munis) => {
@@ -268,6 +257,11 @@ una fila terminan a la misma altura.
                     <a class="small fw-semibold text-decoration-none" href="{% url 'weather-overview' %}">El Tiempo</a>
                 </div>
                 ${rows}
+                <div class="hm-legend" aria-hidden="true">
+                    <span><i class="hm-sw hm-sw--ok"></i>Buena</span>
+                    <span><i class="hm-sw hm-sw--warn"></i>Dudosa</span>
+                    <span><i class="hm-sw hm-sw--bad"></i>Mala: viento &gt; 25 km/h o lluvia ≥ 50 %</span>
+                </div>
             </section>`;
         };
 

@@ -563,6 +563,15 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
    en escritorio, filas alineadas. */
 .hm-layout { display: flex; flex-direction: column; gap: 1.5rem; }
 .hm-a-side { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+/* Móvil: el producto que hará falta va antes que el tiempo (el HTML sigue el orden del escritorio) */
+@media (max-width: 1199.98px) {
+    .hm-a-side { display: contents; }
+    .hm-a-prod { order: 1; } .hm-a-wx { order: 2; } .hm-a-done { order: 3; }
+}
+/* Cabecera del tiempo: «El Tiempo» en la misma línea que el título */
+.hm-weather .dt-card-head { flex-wrap: nowrap; align-items: flex-start; }
+.hm-weather .dt-card-head > div { min-width: 0; }
+.hm-weather .dt-card-head > a { flex: none; }
 @media (min-width: 1200px) {
     /* Filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; cada fila acaba a la misma altura */
     .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-areas: "hero wx" "todo side"; }
@@ -635,29 +644,24 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-wx-day { padding: .75rem 1rem .5rem; }
 .hm-wx-day + .hm-wx-day { box-shadow: inset 0 .5px 0 var(--sep); }
 .hm-wx-day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .5rem; font-size: .95rem; font-weight: 600; }
-.hm-wx-win { font-size: .9rem; font-weight: 600; }
-.hm-wx-win--ok { color: var(--green); }
-.hm-wx-win--none { color: var(--red); }
-/* Tiempo compacto: una fila por municipio, una línea por día; las horas, plegadas */
+/* Tiempo: por municipio, una tira por horas que se desliza de hoy a los días siguientes */
 .hm-wx-muni { padding: .7rem 1rem .6rem; }
 .hm-wx-muni + .hm-wx-muni { box-shadow: inset 0 .5px 0 var(--sep); }
 .hm-wx-muni-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; margin-bottom: .35rem; }
 .hm-wx-muni-head b { font-size: .98rem; }
 .hm-wx-muni-head span, .hm-wx-muni-head small { font-size: .8rem; color: var(--ink3); }
 .hm-wx-muni-head small { flex-basis: 100%; }
-.hm-wx-line { display: flex; align-items: baseline; gap: .6rem; padding: .15rem 0; }
-.hm-wx-lbl { flex: none; width: 4.2rem; color: var(--ink2); font-size: .85rem; font-weight: 600; }
-.hm-wx-more { margin-top: .35rem; }
-.hm-wx-more > summary { display: inline-flex; align-items: center; min-height: 36px; color: var(--tint); font-size: .85rem; font-weight: 600; list-style: none; cursor: pointer; }
-.hm-wx-more > summary::-webkit-details-marker { display: none; }
-.hm-wx-more > summary::after { content: "\25BE"; margin-left: .35rem; }
-.hm-wx-more[open] > summary::after { content: "\25B4"; }
-.hm-wx-more .hm-wx-day { padding-inline: 0; }
 .hm-hours-wrap { display: flex; gap: .5rem; }
-.hm-h-labels { flex: none; display: flex; flex-direction: column; padding: .55rem 0 .3rem; font-size: .72rem; font-weight: 600; color: var(--ink3); }
+.hm-h-labels { flex: none; display: flex; flex-direction: column; padding: calc(1.5rem + .55rem) 0 .3rem; font-size: .72rem; font-weight: 600; color: var(--ink3); }
 .hm-h-labels span, .hm-h > * { display: flex; align-items: center; height: 1.45rem; }
 .hm-h-labels i { width: 1.1rem; font-size: .72rem; }
-.hm-hours { flex: 1; min-width: 0; display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.hm-hours { flex: 1; min-width: 0; display: flex; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.hm-hours:focus-visible { outline-offset: 0; }
+.hm-day { display: flex; flex-direction: column; flex: none; }
+.hm-day + .hm-day { margin-left: 8px; padding-left: 8px; box-shadow: inset 1px 0 0 var(--sep); }
+/* El nombre del día se queda pegado a la izquierda mientras pasan sus horas */
+.hm-day-name { position: sticky; left: 0; align-self: flex-start; height: 1.5rem; padding-right: .5rem; background: var(--surface); color: var(--ink); font-size: .8rem; font-weight: 700; line-height: 1.5rem; white-space: nowrap; }
+.hm-day-hours { display: flex; gap: 3px; scroll-snap-align: start; }
 .hm-h { flex: 0 0 2.4rem; display: flex; flex-direction: column; align-items: center; padding: .3rem 0; border-top: 4px solid var(--lc, transparent); border-radius: 4px 4px 10px 10px; background: var(--fill2); font-size: .74rem; font-variant-numeric: tabular-nums; }
 .hm-h > * { justify-content: center; }
 .hm-h span { font-weight: 600; color: var(--ink2); }
