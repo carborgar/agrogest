@@ -562,34 +562,26 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 /* Inicio: en móvil, apilado por importancia (atrasados/siguiente, Qué toca, tiempo, producto, hecho);
    en escritorio, filas alineadas. */
 .hm-layout { display: flex; flex-direction: column; gap: 1.5rem; }
-.hm-a-side { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
-/* Móvil: el producto que hará falta va antes que el tiempo (el HTML sigue el orden del escritorio) */
-@media (max-width: 1199.98px) {
-    .hm-a-side { display: contents; }
-    .hm-a-prod { order: 1; } .hm-a-wx { order: 2; } .hm-a-done { order: 3; }
-}
 /* Cabecera del tiempo: «El Tiempo» en la misma línea que el título */
 .hm-weather .dt-card-head { flex-wrap: nowrap; align-items: flex-start; }
 .hm-weather .dt-card-head > div { min-width: 0; }
 .hm-weather .dt-card-head > a { flex: none; }
 @media (min-width: 1200px) {
-    /* Filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; cada fila acaba a la misma altura */
-    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-areas: "hero wx" "todo side"; }
-    .hm-layout--no-hero { grid-template-areas: "todo wx" "todo side"; }
-    .hm-layout--no-wx { grid-template-areas: "hero side" "todo side"; }
-    .hm-layout--no-hero.hm-layout--no-wx { grid-template-areas: "todo side"; }
-    .hm-a-hero { grid-area: hero; } .hm-a-todo { grid-area: todo; } .hm-a-wx { grid-area: wx; } .hm-a-side { grid-area: side; }
-    .hm-a-hero, .hm-a-todo, .hm-a-wx { display: flex; flex-direction: column; min-width: 0; }
-    .hm-a-hero > .ag-hero, .hm-a-todo > .card, .hm-a-wx > .hm-weather { flex: 1; }
+    /* Filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; cada fila acaba a la misma altura.
+       «Qué toca» ocupa las filas 2 y 3; hecho, en la 3 (1fr), se estira hasta su final. */
+    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "hero wx" "todo prod" "todo done"; }
+    .hm-layout--no-hero { grid-template-areas: "todo wx" "todo prod" "todo done"; }
+    .hm-layout--no-wx { grid-template-rows: auto auto 1fr; grid-template-areas: "hero prod" "todo prod" "todo done"; }
+    .hm-layout--no-hero.hm-layout--no-wx { grid-template-rows: auto 1fr; grid-template-areas: "todo prod" "todo done"; }
+    .hm-a-hero { grid-area: hero; } .hm-a-todo { grid-area: todo; } .hm-a-wx { grid-area: wx; } .hm-a-prod { grid-area: prod; } .hm-a-done { grid-area: done; }
+    .hm-a-hero, .hm-a-todo, .hm-a-wx, .hm-a-prod, .hm-a-done { display: flex; flex-direction: column; min-width: 0; }
+    .hm-a-hero > .ag-hero, .hm-a-todo > .card, .hm-a-wx > .hm-weather, .hm-a-done > .card { flex: 1; }
     .hm-a-hero .ag-hero-act { margin-top: auto; }
-    /* El tiempo no marca el alto de la fila (manda el bloque oscuro): si crece (varios municipios,
-       «Por horas»), hace scroll dentro y no empuja «Qué toca» */
+    /* El tiempo no marca el alto de la primera fila (manda el bloque oscuro): si crece, hace scroll dentro */
     .hm-layout:not(.hm-layout--no-hero) .hm-a-wx { contain: size; }
     .hm-layout:not(.hm-layout--no-hero) .hm-a-wx > .hm-weather { min-height: 0; overflow-y: auto; border-radius: var(--r-card); }
     /* En la columna estrecha, los nombres se parten en dos líneas en vez de cortarse */
-    .hm-a-side .hm-prod-name b, .hm-a-side .hm-done .text-truncate { white-space: normal; }
-    /* El último de la columna derecha se estira hasta el final de la fila */
-    .hm-a-side > :last-child { flex: 1; display: flex; flex-direction: column; } .hm-a-side > :last-child > .card { flex: 1; }
+    .hm-a-prod .hm-prod-name b, .hm-a-done .hm-done .text-truncate { white-space: normal; }
 }
 
 /* Bloque oscuro «de instrumento» (componente): lo urgente del inicio y la hoja de trabajo del detalle */
@@ -662,7 +654,7 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 /* El nombre del día se queda pegado a la izquierda mientras pasan sus horas */
 .hm-day-name { position: sticky; left: 0; align-self: flex-start; height: 1.5rem; padding-right: .5rem; background: var(--surface); color: var(--ink); font-size: .8rem; font-weight: 700; line-height: 1.5rem; white-space: nowrap; }
 .hm-day-hours { display: flex; gap: 3px; scroll-snap-align: start; }
-.hm-h { flex: 0 0 2.4rem; display: flex; flex-direction: column; align-items: center; padding: .3rem 0; border-top: 4px solid var(--lc, transparent); border-radius: 4px 4px 10px 10px; background: var(--fill2); font-size: .74rem; font-variant-numeric: tabular-nums; }
+.hm-h { flex: 0 0 2.4rem; display: flex; flex-direction: column; align-items: center; padding: .3rem 0; border-top: .25rem solid var(--lc, transparent); border-radius: 4px 4px 10px 10px; background: var(--fill2); font-size: .74rem; font-variant-numeric: tabular-nums; }
 .hm-h > * { justify-content: center; }
 .hm-h span { font-weight: 600; color: var(--ink2); }
 .hm-h b { font: 600 .92rem var(--f-r); color: var(--ink); }

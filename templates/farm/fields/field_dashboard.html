@@ -26,8 +26,8 @@
 </nav>
 
 {% comment %}
-Orden por importancia en móvil: 1) atrasados o lo siguiente, 2) Qué toca, 3) producto que vas a
-necesitar, 4) tiempo, 5) hecho últimamente (con `order` en el CSS; el HTML sigue el orden del escritorio).
+Orden por importancia (el del HTML, que es el de móvil y el del lector de pantalla): 1) atrasados o lo
+siguiente, 2) Qué toca, 3) producto que vas a necesitar, 4) tiempo, 5) hecho últimamente.
 Escritorio, en filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; las tarjetas de
 una fila terminan a la misma altura.
 {% endcomment %}
@@ -76,31 +76,6 @@ una fila terminan a la misma altura.
         </section>
     </div>
 
-    {% if show_weather %}
-    {# ── Tiempo: una línea por municipio con las horas buenas; las horas, a un toque ── #}
-    <div class="hm-a-wx">
-        <div aria-busy="true" class="hm-weather" data-url="{% url 'api-weather-summary' %}" id="hmWeather">
-            <section aria-label="Tiempo para tratar: cargando" class="card card-flat">
-                <div class="dt-card-head">
-                    <div>
-                        <h2 class="dt-card-title">Tiempo para tratar</h2>
-                        <div class="dt-muted">Cargando previsión…</div>
-                    </div>
-                    <a class="small fw-semibold text-decoration-none" href="{% url 'weather-overview' %}">El Tiempo</a>
-                </div>
-                {% for _ in "12" %}
-                <div aria-hidden="true" class="hm-wx-day placeholder-glow">
-                    <div class="hm-wx-day-head"><span class="placeholder col-2"></span><span class="placeholder col-5"></span></div>
-                    <span class="placeholder hm-skel-strip"></span>
-                </div>
-                {% endfor %}
-            </section>
-        </div>
-    </div>
-    {% endif %}
-
-
-    <div class="hm-a-side">
     {# ── Producto ── #}
     <div class="hm-a-prod">
 
@@ -129,6 +104,30 @@ una fila terminan a la misma altura.
         </section>
     </div>
 
+    {% if show_weather %}
+    {# ── Tiempo: por municipio, la tira por horas de hoy y los días siguientes ── #}
+    <div class="hm-a-wx">
+        <div aria-busy="true" class="hm-weather" data-url="{% url 'api-weather-summary' %}" id="hmWeather">
+            <section aria-label="Tiempo para tratar: cargando" class="card card-flat">
+                <div class="dt-card-head">
+                    <div>
+                        <h2 class="dt-card-title">Tiempo para tratar</h2>
+                        <div class="dt-muted">Cargando previsión…</div>
+                    </div>
+                    <a class="small fw-semibold text-decoration-none" href="{% url 'weather-overview' %}">El Tiempo</a>
+                </div>
+                {% for _ in "12" %}
+                <div aria-hidden="true" class="hm-wx-day placeholder-glow">
+                    <div class="hm-wx-day-head"><span class="placeholder col-2"></span><span class="placeholder col-5"></span></div>
+                    <span class="placeholder hm-skel-strip"></span>
+                </div>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+    {% endif %}
+
+
     {# ── Hecho últimamente: en móvil se ven los 3 últimos (con el total en el título) para que se note que hay más ── #}
     <div class="hm-a-done">
         <section aria-labelledby="hm-recent-title" class="card card-flat">
@@ -150,7 +149,6 @@ una fila terminan a la misma altura.
             <div class="hm-group-empty">Nada finalizado en los últimos {{ recent_days }} días.</div>
             {% endfor %}
         </section>
-    </div>
     </div>
 </div>
 
@@ -203,7 +201,7 @@ una fila terminan a la misma altura.
             const cells = hours.map(h => {
                 const hr = AgroWeather.hourOf(h);
                 const wind = Math.round(h.wind_speed);
-                const rain = h.precipitation_probability;
+                const rain = h.precipitation_probability ?? '–';
                 return `<div class="hm-h hm-h--${h.level}" title="${esc(name)} ${hh(hr)} · hora ${LEVEL[h.level]} · ${deg(h.temperature)} · viento ${wind} km/h · lluvia ${rain} %">
                     <span>${hr}</span><em>${deg(h.temperature)}</em><b>${wind}</b><i>${rain}</i>
                 </div>`;
@@ -227,7 +225,9 @@ una fila terminan a la misma altura.
                 </div>            </section>`;
 
         const muni = (m) => {
-            const days = m.daily.filter(d => AgroWeather.upcomingHours(d, now).length);
+            const today = AgroWeather.localDate(now);
+            // Sin días pasados: si AEMET falla, la previsión guardada puede traer el de ayer
+            const days = m.daily.filter(d => d.date >= today && AgroWeather.upcomingHours(d, now).length);
             if (!days.length) return '';
             const updated = AgroWeather.updatedNote(m);
             const updatedHtml = !updated ? '' : m.stale
@@ -239,7 +239,7 @@ una fila terminan a la misma altura.
                     <div class="hm-h-labels" aria-hidden="true">
                         <span><i class="fa fa-clock"></i>Hora</span>
                         <span><i class="fa fa-temperature-half"></i>Temp.</span>
-                        <span><i class="fa fa-wind"></i>Viento</span>
+                        <span><i class="fa fa-wind"></i>Viento km/h</span>
                         <span><i class="fa fa-droplet"></i>Lluvia %</span>
                     </div>
                     <div class="hm-hours" tabindex="0" aria-label="Previsión por horas en ${esc(m.name)}" role="group">${days.map(day).join('')}</div>
@@ -270,7 +270,7 @@ una fila terminan a la misma altura.
                 AgroWeather.fillTodayLines(document, data.municipalities || [], now);
                 const html = card(data.municipalities || []);
                 box.innerHTML = html || failCard(
-                    data.errors && data.errors.length ? data.errors[0].reason : 'No hay previsión para hoy ni mañana.');
+                    data.errors && data.errors.length ? data.errors[0].reason : 'No hay previsión para los próximos días.');
             })
             .catch(e => { box.innerHTML = failCard(e.msg || 'No se ha podido cargar la previsión. Inténtalo en unos minutos.'); })
             .finally(() => box.setAttribute('aria-busy', 'false'));
