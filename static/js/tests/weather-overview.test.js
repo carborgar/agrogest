@@ -82,6 +82,7 @@ test('abre en el día de hoy y marca la pestaña activa', async () => {
     const tabs = [...w.document.querySelectorAll('[data-day-idx]')];
     assert.deepEqual(tabs.map(t => t.getAttribute('aria-pressed')), ['true', 'false']);   // el día pasado ya no tiene pestaña
     assert.equal(tabs[0].querySelector('span').textContent, 'Hoy');
+    assert.equal(tabs[1].querySelector('span').textContent, 'Vie 2');   // nombre y número del día
     assert.match(w.document.querySelector('.wx-verdict').textContent, /Precaución/);
 });
 

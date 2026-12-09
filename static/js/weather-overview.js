@@ -207,8 +207,9 @@
     }
 
     // ── Selector de día ────────────────────────────────────────────
+    // Con el número del día («Jue 10»): solo con el nombre no se sabe de qué semana es
     function dayName(day, today) {
-        return day.date === today ? 'Hoy' : day.label.split(' ')[0];
+        return day.date === today ? 'Hoy' : day.label;
     }
 
     function tabsHtml(muni, activeIdx) {
@@ -219,7 +220,7 @@
             const t = treatmentOf(d.level);
             const prob = d.max_precipitation_probability;
             const active = i === activeIdx;
-            const aria = `${d.label}: máxima ${fmtTemp(d.max_temp)}, lluvia ${fmtInt(prob)} %, ${t.label}`;
+            const aria = `${d.date === today ? 'Hoy, ' : ''}${d.label}: máxima ${fmtTemp(d.max_temp)}, lluvia ${fmtInt(prob)} %, ${t.label}`;
             return `<button type="button" class="wx-tab wx-tab--${t.key}${active ? ' active' : ''}" data-day-idx="${i}" aria-label="${esc(aria)}" aria-pressed="${active}">
                 <span class="wx-tab-name">${esc(dayName(d, today))}</span>
                 ${skyIcon(d.icon)}
