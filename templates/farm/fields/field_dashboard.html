@@ -183,7 +183,10 @@ una fila terminan a la misma altura.
         if (!box) return;
         const { esc, hh } = AgroWeather;
         const deg = (t) => t === null || t === undefined ? '–' : Math.round(t) + '°';
-        const LEVEL = { ok: 'buena', warn: 'dudosa', bad: 'mala' };
+        const LEVEL = { ok: 'buena', warn: 'dudosa', bad: 'mala', none: 'sin datos' };
+        // Lo que AEMET no da llega como null y se pinta «–» (nunca 0)
+        const num = (v) => v === null || v === undefined ? '–' : Math.round(v);
+        const levelOf = (h) => LEVEL[h.level] ? h.level : 'none';
         const WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
         const now = new Date();
@@ -200,14 +203,14 @@ una fila terminan a la misma altura.
             const name = dayName(d.date);
             const cells = hours.map(h => {
                 const hr = AgroWeather.hourOf(h);
-                const wind = Math.round(h.wind_speed);
-                const rain = h.precipitation_probability ?? '–';
-                return `<div class="hm-h hm-h--${h.level}" title="${esc(name)} ${hh(hr)} · hora ${LEVEL[h.level]} · ${deg(h.temperature)} · viento ${wind} km/h · lluvia ${rain} %">
+                const wind = num(h.wind_speed);
+                const rain = num(h.precipitation_probability);
+                return `<div class="hm-h hm-h--${levelOf(h)}" title="${esc(name)} ${hh(hr)} · hora ${LEVEL[levelOf(h)]} · ${deg(h.temperature)} · viento ${wind} km/h · lluvia ${rain} %">
                     <span>${hr}</span><em>${deg(h.temperature)}</em><b>${wind}</b><i>${rain}</i>
                 </div>`;
             }).join('');
             const aria = name + ': ' + hours.map(h =>
-                `${hh(AgroWeather.hourOf(h))} hora ${LEVEL[h.level]}, ${deg(h.temperature)}, viento ${Math.round(h.wind_speed)} km/h, lluvia ${h.precipitation_probability} %`).join('; ');
+                `${hh(AgroWeather.hourOf(h))} hora ${LEVEL[levelOf(h)]}, ${deg(h.temperature)}, viento ${num(h.wind_speed)} km/h, lluvia ${num(h.precipitation_probability)} %`).join('; ');
             return `<div class="hm-day" role="img" aria-label="${esc(aria)}"><div class="hm-day-name" aria-hidden="true">${esc(name)}</div><div class="hm-day-hours" aria-hidden="true">${cells}</div></div>`;
         };
 
@@ -261,6 +264,7 @@ una fila terminan a la misma altura.
                     <span><i class="hm-sw hm-sw--ok"></i>Buena</span>
                     <span><i class="hm-sw hm-sw--warn"></i>Dudosa</span>
                     <span><i class="hm-sw hm-sw--bad"></i>Mala: viento &gt; 25 km/h o lluvia ≥ 50 %</span>
+                    <span><i class="hm-sw hm-sw--none"></i>Sin datos</span>
                 </div>
             </section>`;
         };
