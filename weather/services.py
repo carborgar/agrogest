@@ -15,6 +15,8 @@ Solo se guardan datos de AEMET; nada de lo que crea el usuario (parcelas, tratam
     para enseñar la última buena (marcada como `stale`) si AEMET falla.
   - Tras un fallo se espera antes de volver a llamar (5 min; 1 min si fue el límite de consultas).
 Las claves llevan versión (`aemet:v1:`): si cambia lo que se guarda, se sube y lo viejo se ignora.
+La de la previsión va aparte (`aemet:v2:forecast`) porque cambió su formato: así no hay que volver a
+pedir el catálogo de municipios.
 """
 import json
 import logging
@@ -35,6 +37,7 @@ from weather.aemet.parsers import build_days, parse_diaria, parse_horaria
 logger = logging.getLogger(__name__)
 
 _KEY = "aemet:v1"
+_FORECAST_KEY = "aemet:v2"   # v2: solo datos de AEMET (sin horas ni valores rellenados)
 _MUNICIPIOS_KEY = f"{_KEY}:municipios"
 _MUNICIPIOS_RETRY_KEY = f"{_KEY}:municipios-retry"
 _MUNICIPIOS_TTL = 86400 * 7
@@ -212,8 +215,8 @@ def _fetch_part(cod: str, kind: str, parse):
 def _build_forecast(cod: str) -> tuple[list, bool]:
     """Previsión de 7 días de un municipio AEMET: (días con sus horas, incompleta).
 
-    Combina la predicción horaria (48 h) con la diaria. Si solo falla una de las dos se usa
-    la otra (incompleta=True) y se registra el fallo. Si fallan las dos se registra el menos
+    Combina la diaria (resumen de los 7 días) con la horaria (horas de los ~2 días que trae).
+    Si solo falla una de las dos se usa la otra (incompleta=True) y se registra el fallo. Si fallan las dos se registra el menos
     grave y se lanza el más grave (lo registra quien llama), para que nada quede sin log.
     """
     parts, failures = {}, []
@@ -262,7 +265,7 @@ def get_forecast(cod: str, can_fetch: bool = True) -> dict:
     AEMET ha fallado (o no ha dado tiempo a consultarla). Lanza `AemetError` si no hay ninguna.
     `can_fetch=False`: no se llama a AEMET (se ha agotado el tiempo de esta carga).
     """
-    key, retry_key = f"{_KEY}:forecast:{cod}", f"{_KEY}:forecast-retry:{cod}"
+    key, retry_key = f"{_FORECAST_KEY}:forecast:{cod}", f"{_FORECAST_KEY}:forecast-retry:{cod}"
     saved = cache.get(key)   # {"daily", "updated_at", "fresh_until"}
     now = timezone.now()
     if saved and now < saved["fresh_until"]:

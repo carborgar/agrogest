@@ -660,6 +660,7 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-h--ok { --lc: #34C759; }
 .hm-h--warn { --lc: #FF9F0A; }
 .hm-h--bad { --lc: #FF453A; }
+.hm-h--none { --lc: #C7C7CC; }
 .hm-h--bad i { color: var(--red); font-weight: 700; }
 .hm-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: auto; padding: .65rem 1rem .9rem; font-size: .78rem; color: var(--ink3); }
 .hm-legend span { display: inline-flex; align-items: center; gap: .35rem; }
@@ -1124,11 +1125,11 @@ button.cal-row:hover { background: var(--surface2); }
 
 /* ════════ EL TIEMPO (wx-*) ════════ */
 :root { --wx-sun: #E39A00; --wx-rain: var(--cs-5); --wx-storm: var(--cs-3); --wx-cloud: #6B7C8C; --wx-snow: #4F8FB8; }
-.wx-sky--sun { color: var(--wx-sun); } .wx-sky--cloud, .wx-sky--fog { color: var(--wx-cloud); } .wx-sky--rain { color: var(--wx-rain); } .wx-sky--storm { color: var(--wx-storm); } .wx-sky--snow { color: var(--wx-snow); }
+.wx-sky--sun { color: var(--wx-sun); } .wx-sky--cloud, .wx-sky--fog { color: var(--wx-cloud); } .wx-sky--rain { color: var(--wx-rain); } .wx-sky--storm { color: var(--wx-storm); } .wx-sky--snow { color: var(--wx-snow); } .wx-sky--none { color: var(--ink3); }
 .wx-days-wrap { padding: .75rem 1rem; }
 .wx-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.6rem, 1fr); gap: .45rem; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .wx-tab { --t: #8E8E93; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 6.6rem; padding: .5rem .25rem .6rem; border: 0; border-top: 4px solid var(--t); border-radius: 6px 6px 16px 16px; background: var(--surface2); color: var(--ink); font-size: .82rem; line-height: 1.2; }
-.wx-tab--ok { --t: #34C759; } .wx-tab--warn { --t: #FF9F0A; } .wx-tab--bad { --t: #FF453A; }
+.wx-tab--ok { --t: #34C759; } .wx-tab--warn { --t: #FF9F0A; } .wx-tab--bad { --t: #FF453A; } .wx-tab--none { --t: #C7C7CC; }
 .wx-tab:hover { background: var(--fill2); }
 .wx-tab.active, .wx-tab.active:hover { background: var(--surface); box-shadow: var(--e2); }
 .wx-tab:focus-visible, .wx-hours:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
@@ -1153,7 +1154,7 @@ button.cal-row:hover { background: var(--surface2); }
 .wx-verdict .dt-value { color: inherit; font-size: 1.65rem; }
 .wx-verdict .dt-sub { font-size: .92rem; }
 @media (min-width: 768px) { .dt-summary.wx-summary { grid-template-columns: 1.7fr repeat(3, minmax(0, 1fr)); } .wx-verdict { grid-column: auto; padding: 1rem 1.25rem; } .wx-summary .dt-value { font-size: 1.75rem; } .wx-verdict .dt-value { font-size: 1.95rem; } }
-.wx-hours { display: grid; grid-template-columns: 6.6rem; grid-auto-flow: column; grid-auto-columns: minmax(3.4rem, 1fr); gap: 4px; overflow-x: auto; padding: .5rem 0 6px; scrollbar-width: thin; }
+.wx-hours { display: grid; grid-template-columns: 6.6rem; grid-auto-flow: column; grid-auto-columns: 3.4rem; gap: 4px; overflow-x: auto; padding: .5rem 0 6px; scrollbar-width: thin; }
 .wx-h-labels { position: sticky; left: 0; z-index: 1; display: flex; flex-direction: column; padding: .3rem .4rem .3rem 1rem; background: var(--surface); color: var(--ink3); font-size: .76rem; font-weight: 600; }
 .wx-h { display: flex; flex-direction: column; align-items: center; padding: .3rem 0; border-top: 4px solid var(--lc, transparent); border-radius: 4px 4px 12px 12px; background: var(--fill2); font-size: .82rem; font-variant-numeric: tabular-nums; }
 .wx-h-labels > *, .wx-h > * { display: flex; align-items: center; margin: 0; }
@@ -1168,7 +1169,7 @@ button.cal-row:hover { background: var(--surface2); }
 .wx-h .wx-row-rain { font-style: normal; color: var(--ink3); }
 .wx-h .wx-row-day { color: var(--ink3); font-weight: 600; }
 .wx-h--next { margin-left: 6px; }
-.wx-h--ok { --lc: #34C759; } .wx-h--warn { --lc: #FF9F0A; } .wx-h--bad { --lc: #FF453A; }
+.wx-h--ok { --lc: #34C759; } .wx-h--warn { --lc: #FF9F0A; } .wx-h--bad { --lc: #FF453A; } .wx-h--none { --lc: #C7C7CC; }
 .wx-h--bad .wx-row-wind { color: var(--red); }
 .wx-parcels { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem 1rem; box-shadow: inset 0 .5px 0 var(--sep); }
 @media (max-width: 767.98px) { .wx-parcels .pl-chip { min-height: 44px; } }

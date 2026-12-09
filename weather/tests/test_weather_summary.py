@@ -15,7 +15,6 @@ from weather.aemet import client
 from weather.aemet.client import (
     AemetAuthError, AemetCoolingDownError, AemetRateLimitError, AemetUnavailableError,
 )
-from weather.aemet.parsers import synthesize_hours
 from farm.tests.factories import *
 
 GEOMETRY = '{"type": "Polygon", "coordinates": [[[-0.4, 39.4], [-0.39, 39.4], [-0.39, 39.41], [-0.4, 39.4]]]}'
@@ -43,11 +42,6 @@ class TestThresholds:
     def test_wind_level(self, wind, expected):
         assert rules.wind_level(wind) == expected
 
-    def test_synthesized_hours_carry_level(self):
-        hours = synthesize_hours('2026-11-01', {
-            'max_precipitation_probability': 60, 'max_wind_speed': 8.0, 'min_temp': 10, 'max_temp': 20})
-        assert {h['level'] for h in hours} == {'bad'}
-        assert {h['wind_level'] for h in hours} == {0}
 
 
 @pytest.mark.django_db
@@ -140,7 +134,7 @@ class TestForecastCache:
 
     @staticmethod
     def _save(cod, daily, updated_at, fresh_until):
-        cache.set(f'aemet:v1:forecast:{cod}', {'daily': daily, 'updated_at': updated_at, 'fresh_until': fresh_until})
+        cache.set(f'aemet:v2:forecast:{cod}', {'daily': daily, 'updated_at': updated_at, 'fresh_until': fresh_until})
 
     def test_fresh_forecast_is_reused(self):
         with patch.object(ws, '_build_forecast', return_value=(DAILY, False)) as build:
@@ -152,7 +146,7 @@ class TestForecastCache:
     def test_partial_forecast_is_fresh_for_less_time(self):
         with patch.object(ws, '_build_forecast', return_value=(DAILY, True)):
             ws.get_forecast('8')
-        saved = cache.get('aemet:v1:forecast:8')
+        saved = cache.get('aemet:v2:forecast:8')
         assert saved['fresh_until'] - saved['updated_at'] == ws._FORECAST_PARTIAL_FRESH
 
     def test_expired_forecast_is_refreshed(self):
@@ -207,7 +201,7 @@ class TestForecastCache:
                 caplog.at_level(logging.DEBUG, logger='weather.services'):
             with pytest.raises(AemetRateLimitError):
                 ws.get_forecast('9')
-        assert caplog.records == [] and cache.get('aemet:v1:forecast-retry:9') is None
+        assert caplog.records == [] and cache.get('aemet:v2:forecast-retry:9') is None
 
     def test_auth_errors_are_logged_as_error(self, caplog):
         with patch.object(ws, '_build_forecast', side_effect=AemetAuthError('/p', 'API key invalido', 401)), \

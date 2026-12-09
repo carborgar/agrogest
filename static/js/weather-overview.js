@@ -8,8 +8,10 @@
         ok: { key: 'ok', tone: 3, label: 'Apto para tratar' },
         warn: { key: 'warn', tone: 1, label: 'Precaución' },
         bad: { key: 'bad', tone: 0, label: 'Adverso' },
+        // AEMET no da lluvia o viento para ese día u hora: no se afirma nada
+        none: { key: 'none', tone: 2, label: 'Sin datos' },
     };
-    const HOUR_LEVEL = { ok: 'buena', warn: 'dudosa', bad: 'mala' };
+    const HOUR_LEVEL = { ok: 'buena', warn: 'dudosa', bad: 'mala', none: 'sin datos' };
     // La probabilidad de lluvia ≥ 50 % se pinta en rojo: es solo presentación, la decisión de tratar la trae `level`
     const RAIN_HIGH = 50;
     // ≥ 20 % ya es ámbar, como en la rejilla (la hora deja de ser «buena» con OK_RAIN_PROB = 20)
@@ -30,8 +32,13 @@
         return `${n} ${word}${n === 1 ? '' : 's'}`;
     }
 
+    // Lo que AEMET no da llega como null y se pinta «—» (nunca 0)
     function fmtTemp(t) {
         return t == null ? '—' : `${Math.round(t)}°`;
+    }
+
+    function fmtInt(n) {
+        return n == null ? '—' : String(Math.round(n));
     }
 
     function fmtDecimal(n) {
@@ -47,7 +54,7 @@
     }
 
     function treatmentOf(level) {
-        return TREATMENT[level] || TREATMENT.warn;
+        return TREATMENT[level] || TREATMENT.none;
     }
 
     // Icono de cielo: el servidor manda una clase Font Awesome; solo se pintan las conocidas (el resto, nube)
@@ -57,12 +64,13 @@
         'fa-bolt': 'storm', 'fa-snowflake': 'snow',
     };
     function skyIcon(icon) {
+        if (!icon) return '<span class="wx-sky wx-sky--none" aria-hidden="true">—</span>';
         const kind = SKY[icon] || (icon === 'fa-cloud-drizzle' ? 'rain' : 'cloud');
         const fa = SKY[icon] ? icon : (kind === 'rain' ? 'fa-cloud-rain' : 'fa-cloud');
         return `<i class="fa ${fa} wx-sky wx-sky--${kind}" aria-hidden="true"></i>`;
     }
 
-    const VERDICT_ICON = { ok: 'fa-circle-check', warn: 'fa-triangle-exclamation', bad: 'fa-circle-xmark' };
+    const VERDICT_ICON = { ok: 'fa-circle-check', warn: 'fa-triangle-exclamation', bad: 'fa-circle-xmark', none: 'fa-circle-question' };
 
     // Hoy, sin las horas pasadas (si no queda ninguna, se muestra el día entero).
     // Si de hoy quedan pocas, se completan con las primeras del día siguiente cuando AEMET las trae.
@@ -79,6 +87,7 @@
 
     // Color del texto de la lluvia: ámbar desde RAIN_WARN, rojo desde RAIN_HIGH, apagado si no llueve
     function rainTone(prob) {
+        if (prob == null) return '';
         if (prob === 0) return 'dt-fg-2';
         if (prob >= RAIN_HIGH) return 'dt-fg-0';
         if (prob >= RAIN_WARN) return 'dt-fg-1';
@@ -102,37 +111,41 @@
         return windows.length ? `Mejor franja: ${windows.map(w => `${hh(w.from)}–${hh(w.to)}`).join(' · ')}` : 'Sin horas buenas';
     }
 
-    function tempRange(day, hours) {
-        const temps = hours.map(h => h.temperature).filter(t => t != null);
-        const max = day.max_temp ?? (temps.length ? Math.max(...temps) : null);
-        const min = day.min_temp ?? (temps.length ? Math.min(...temps) : null);
-        return min == null ? fmtTemp(max) : `${fmtTemp(min)} – ${fmtTemp(max)}`;
+    // Mínima y máxima de la previsión diaria de AEMET (no se sacan de las horas)
+    function tempRange(day) {
+        if (day.min_temp == null && day.max_temp == null) return '—';
+        return `${fmtTemp(day.min_temp)} – ${fmtTemp(day.max_temp)}`;
     }
 
     function rainCell(day) {
-        const prob = day.max_precipitation_probability || 0;
+        const prob = day.max_precipitation_probability;
+        if (prob == null) return summaryCell('Lluvia', '—', 'Sin dato de AEMET', { icon: 'fa-droplet' });
         let sub = 'Sin lluvia';
         let subTitle = '';
         if (prob > 0 && day.total_precipitation > 0) {
             sub = fmtLitres(day.total_precipitation);
         } else if (prob > 0) {
             sub = 'Sin dato de litros';
-            subTitle = 'AEMET no da los litros para más allá de 48 h';
+            subTitle = 'AEMET solo da los litros en la previsión por horas';
         }
         return summaryCell('Lluvia', `${prob} <small>%</small>`, sub, { valueCls: rainTone(prob), subTitle, icon: 'fa-droplet' });
+    }
+
+    function windValue(day) {
+        return day.max_wind_speed == null ? '—' : `${fmtDecimal(day.max_wind_speed)} <small>km/h</small>`;
     }
 
     // Primero lo que decide si se puede tratar: veredicto, viento y lluvia; después la temperatura
     function summaryHtml(day, hours) {
         const t = treatmentOf(day.level);
-        const windClass = WIND_CLASS[day.wind_level] || WIND_CLASS[0];
+        const windClass = WIND_CLASS[day.wind_level] || '';
         const verdict = `<i class="fa ${VERDICT_ICON[t.key]}" aria-hidden="true"></i> ${esc(t.label)}`;
         const own = hours.filter(h => !h.date || h.date === day.date);   // las horas de mañana que completan hoy no son franja de hoy
         return `<div class="dt-summary wx-summary">
             ${summaryCell('Tratamiento', verdict, esc(windowsText(own)), { cls: `wx-verdict dt-tone-${t.tone}` })}
-            ${summaryCell('Viento máx.', `${fmtDecimal(day.max_wind_speed ?? 0)} <small>km/h</small>`, 'Máximo del día', { valueCls: windClass, icon: 'fa-wind' })}
+            ${summaryCell('Viento máx.', windValue(day), 'Máximo del día', { valueCls: windClass, icon: 'fa-wind' })}
             ${rainCell(day)}
-            ${summaryCell('Temperatura', tempRange(day, hours), `${skyIcon(day.icon)} ${esc(day.label_weather)}`, { icon: 'fa-temperature-half' })}
+            ${summaryCell('Temperatura', tempRange(day), `${skyIcon(day.icon)} ${esc(day.label_weather)}`, { icon: 'fa-temperature-half' })}
         </div>`;
     }
 
@@ -140,9 +153,9 @@
     // `dayDate`: las horas de otro día (las que completan hoy) se marcan como «mañ.»
     function hourCell(h, dayDate) {
         const hr = AgroWeather.hourOf(h);
-        const wind = Math.round(h.wind_speed);
-        const rain = h.precipitation_probability || 0;
-        const level = HOUR_LEVEL[h.level] ? h.level : 'warn';
+        const wind = fmtInt(h.wind_speed);
+        const rain = fmtInt(h.precipitation_probability);
+        const level = HOUR_LEVEL[h.level] ? h.level : 'none';
         const next = Boolean(dayDate && h.date && h.date !== dayDate);
         const litres = h.precipitation > 0 ? ` · ${fmtLitres(h.precipitation)}` : '';
         const when = next ? 'mañana ' : '';
@@ -154,7 +167,7 @@
 
     function hourAria(day, hours) {
         return `Hora a hora, ${day.label}: ` + hours.map(h =>
-            `${h.date && h.date !== day.date ? 'mañana ' : ''}${hh(AgroWeather.hourOf(h))} ${fmtTemp(h.temperature)}, viento ${Math.round(h.wind_speed)} km/h, lluvia ${h.precipitation_probability || 0} %`).join('; ');
+            `${h.date && h.date !== day.date ? 'mañana ' : ''}${hh(AgroWeather.hourOf(h))} ${fmtTemp(h.temperature)}, viento ${fmtInt(h.wind_speed)} km/h, lluvia ${fmtInt(h.precipitation_probability)} %`).join('; ');
     }
 
     function sunLine(day) {
@@ -167,7 +180,7 @@
     function hoursHtml(day, hours) {
         const head = `<div class="hm-wx-day-head"><b>Hora a hora</b><span class="dt-muted">${sunLine(day)}</span></div>`;
         if (!hours.length) {
-            return `<div class="hm-wx-day">${head}<div class="dt-muted">AEMET solo da la previsión por horas de los próximos dos días.</div></div>`;
+            return `<div class="hm-wx-day">${head}<div class="dt-muted">AEMET no da previsión por horas para este día.</div></div>`;
         }
         const mixed = hours.some(h => h.date && h.date !== day.date);
         const dayLabel = mixed ? '<span class="wx-row-day"><i class="fa fa-calendar-day"></i>Día</span>' : '';
@@ -204,15 +217,15 @@
         return muni.daily.slice(first, first + 7).map((d, n) => {
             const i = first + n;
             const t = treatmentOf(d.level);
-            const prob = d.max_precipitation_probability || 0;
+            const prob = d.max_precipitation_probability;
             const active = i === activeIdx;
-            const aria = `${d.label}: máxima ${fmtTemp(d.max_temp)}, lluvia ${prob} %, ${t.label}`;
+            const aria = `${d.label}: máxima ${fmtTemp(d.max_temp)}, lluvia ${fmtInt(prob)} %, ${t.label}`;
             return `<button type="button" class="wx-tab wx-tab--${t.key}${active ? ' active' : ''}" data-day-idx="${i}" aria-label="${esc(aria)}" aria-pressed="${active}">
                 <span class="wx-tab-name">${esc(dayName(d, today))}</span>
                 ${skyIcon(d.icon)}
                 <b>${fmtTemp(d.max_temp)}</b>
                 <small>${fmtTemp(d.min_temp)}</small>
-                <em class="${rainTone(prob)}"><i class="fa fa-droplet" aria-hidden="true"></i>${prob}%</em>
+                <em class="${rainTone(prob)}"><i class="fa fa-droplet" aria-hidden="true"></i>${prob == null ? '—' : `${prob}%`}</em>
             </button>`;
         }).join('');
     }

@@ -113,8 +113,31 @@ test('un día sin horas lo dice en vez de dejar un hueco', async () => {
     const d = day('2099-01-01', 'Jue 1', { hours: [] });
     const w = await setup(ok({ municipalities: [{ name: 'Sevilla', fields: [], daily: [d] }], errors: [] }));
     assert.match(w.document.querySelector('.wx-verdict').textContent, /Sin detalle por horas/);
-    assert.match(w.document.querySelector('.hm-wx-day').textContent, /solo da la previsión por horas/);
+    assert.match(w.document.querySelector('.hm-wx-day').textContent, /no da previsión por horas para este día/);
     assert.equal(w.document.querySelector('.wx-hours'), null);
+});
+
+test('lo que AEMET no da se pinta «—» y sin veredicto, nunca como 0', async () => {
+    const d = day('2099-01-01', 'Jue 1', { max_wind_speed: null, wind_level: null, max_precipitation_probability: null,
+        min_temp: null, max_temp: null, level: null, icon: null,
+        hours: [hour('2099-01-01', 7, { wind_speed: null, precipitation_probability: null, temperature: null, level: null, icon: null })] });
+    const w = await setup(ok({ municipalities: [{ name: 'Sevilla', fields: [], daily: [d] }], errors: [] }));
+    const summary = w.document.querySelector('.wx-summary').textContent;
+    assert.match(summary, /Sin datos/);
+    assert.doesNotMatch(summary, /Apto|Precaución|Adverso|0 km\/h/);
+    assert.match(w.document.querySelector('.wx-tab').className, /wx-tab--none/);
+    const cell = w.document.querySelector('.wx-h');
+    assert.match(cell.className, /wx-h--none/);
+    assert.equal(cell.querySelector('.wx-row-wind').textContent, '—');
+    assert.equal(cell.querySelector('.wx-row-rain').textContent, '—');
+    assert.equal(cell.querySelector('.wx-row-temp').textContent, '—');
+});
+
+test('calma de AEMET (0 km/h) sí se pinta como 0', async () => {
+    const d = day('2099-01-01', 'Jue 1', { max_wind_speed: 0, hours: [hour('2099-01-01', 7, { wind_speed: 0 })] });
+    const w = await setup(ok({ municipalities: [{ name: 'Sevilla', fields: [], daily: [d] }], errors: [] }));
+    assert.equal(w.document.querySelector('.wx-h .wx-row-wind').textContent, '0');
+    assert.match(w.document.querySelector('.wx-summary').textContent, /0 km\/h/);
 });
 
 test('los errores se agrupan por motivo y se escapan', async () => {
