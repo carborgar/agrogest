@@ -95,3 +95,8 @@ def test_litres_of_the_day_only_when_the_horaria_has_all_24_hours():
     assert days[0]["total_precipitation"] is None          # hoy desde las 07: no hay total del día
     assert days[1]["total_precipitation"] == round(sum(h["precipitation"] for h in days[1]["hours"]), 1)
     assert days[2]["total_precipitation"] is None          # sin horaria: AEMET no da litros
+
+
+def test_inappreciable_rain_is_not_turned_into_litres():
+    dia = {"fecha": "2026-12-10T00:00:00", "precipitacion": [{"value": "Ip", "periodo": "16"}]}
+    assert parse_horaria(_horaria(dia))[0]["precipitation"] == 0.0

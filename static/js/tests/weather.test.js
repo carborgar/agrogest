@@ -62,6 +62,15 @@ test('todayForField: parcela sin previsión → null', () => {
     assert.equal(ctx.window.AgroWeather.todayForField([], 1, NOW), null);
 });
 
+test('todayForField: sin horas o sin datos de AEMET → null (no se afirma que no queden horas buenas)', () => {
+    const munis = [
+        { name: 'A', fields: [{ id: 1 }], daily: [{ date: '2026-10-29', hours: [] }] },
+        { name: 'B', fields: [{ id: 2 }], daily: [{ date: '2026-10-29', hours: [{ hour: '15', level: null }] }] },
+    ];
+    assert.equal(ctx.window.AgroWeather.todayForField(munis, 1, NOW), null);
+    assert.equal(ctx.window.AgroWeather.todayForField(munis, 2, NOW), null);
+});
+
 test('todayForField: sin horas buenas → ventanas vacías', () => {
     assert.equal(ctx.window.AgroWeather.todayForField(MUNIS, 2, NOW).windows.length, 0);
 });

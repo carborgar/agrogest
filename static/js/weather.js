@@ -62,11 +62,13 @@ window.AgroWeather = (function () {
     }
 
     // Horas buenas que quedan hoy en el municipio de una parcela: {muni, windows}, o null si esa
-    // parcela no tiene previsión de hoy (sin contorno o fallo de AEMET).
+    // parcela no tiene previsión por horas de hoy (sin contorno, fallo de AEMET o horas sin datos
+    // de lluvia y viento): sin datos no se puede decir que no queden horas buenas.
     function todayForField(munis, fieldId, now = new Date()) {
         const muni = (munis || []).find(m => (m.fields || []).some(f => f.id === Number(fieldId)));
         const today = muni && (muni.daily || []).find(d => d.date === localDate(now));
-        return today ? { muni, windows: okWindows(upcomingHours(today, now)) } : null;
+        const hours = today ? upcomingHours(today, now) : [];
+        return hours.some(h => h.level) ? { muni, windows: okWindows(hours) } : null;
     }
 
     // Rellena cada [data-wx-field] de `root` con las horas buenas de hoy de su parcela.

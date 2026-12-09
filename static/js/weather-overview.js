@@ -126,7 +126,7 @@
             sub = fmtLitres(day.total_precipitation);
         } else if (prob > 0) {
             sub = 'Sin dato de litros';
-            subTitle = 'AEMET solo da los litros en la previsión por horas';
+            subTitle = 'AEMET da los litros solo hora a hora y no trae las 24 horas de este día';
         }
         return summaryCell('Lluvia', `${prob} <small>%</small>`, sub, { valueCls: rainTone(prob), subTitle, icon: 'fa-droplet' });
     }
@@ -249,6 +249,7 @@
         <span><i class="hm-sw hm-sw--ok"></i>Buena: viento ≤ 20 km/h y lluvia &lt; 20 %</span>
         <span><i class="hm-sw hm-sw--warn"></i>Dudosa</span>
         <span><i class="hm-sw hm-sw--bad"></i>Mala: viento &gt; 25 km/h o lluvia ≥ 50 %</span>
+        <span><i class="hm-sw hm-sw--none"></i>Sin datos de AEMET</span>
         <span class="ms-md-auto">Fuente: AEMET</span>
     </div>`;
 

@@ -665,7 +665,7 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: auto; padding: .65rem 1rem .9rem; font-size: .78rem; color: var(--ink3); }
 .hm-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .hm-sw { width: .8rem; height: .8rem; border-radius: 3px; }
-.hm-sw--ok { background: #34C759; } .hm-sw--warn { background: #FF9F0A; } .hm-sw--bad { background: #FF453A; }
+.hm-sw--ok { background: #34C759; } .hm-sw--warn { background: #FF9F0A; } .hm-sw--bad { background: #FF453A; } .hm-sw--none { background: #C7C7CC; }
 
 /* ════════ PREPARAR PRODUCTOS (pp-*) ════════ */
 .pp-row { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 56px; margin: 0; padding: .35rem 1rem; cursor: pointer; }

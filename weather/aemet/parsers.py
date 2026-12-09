@@ -59,9 +59,6 @@ _ADVERSE_CODES = {
 DAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 
 
-DAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
-
-
 def sky_info(code: str) -> dict:
     """Convierte código AEMET estadoCielo a icon/label/adverse. Sin código, sin icono."""
     clean = (code or "").rstrip("n").lstrip("0")
@@ -98,12 +95,13 @@ def _to_int(v) -> int | None:
 
 
 def _parse_float_precip(v) -> float | None:
-    """Convierte valor de precipitación AEMET a float. 'Ip' (inapreciable) → 0.1 mm."""
+    """Convierte valor de precipitación AEMET a float. 'Ip' (inapreciable, < 0,1 mm) → 0: no se da
+    una cantidad que AEMET no da (ni se pinta ni suma litros); la probabilidad sigue en su campo."""
     if v in (None, ""):
         return None
     s = str(v).strip()
     if s.lower() in ("ip", "inapreciable"):
-        return 0.1
+        return 0.0
     return _to_float(s)
 
 
