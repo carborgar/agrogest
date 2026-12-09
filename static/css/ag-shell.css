@@ -95,7 +95,7 @@ body.tf-page .main-content { padding-bottom: 0; }
     .main-content:has(.dt-actions) { padding-bottom: calc(var(--tabbar-space) + 84px); }        /* acciones del detalle */
 }
 @media (max-width: 991.98px) {
-    body.tf-page .main-content:has(.tf-summary) { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }   /* resumen fijo de los formularios */
+    body.tf-page .main-content { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }   /* resumen fijo de los formularios (todas las páginas tf-page lo llevan; sin :has, vale en cualquier navegador) */
 }
 
 /* ── Hoja «Más» ────────────────────────────────────────────────────────── */
