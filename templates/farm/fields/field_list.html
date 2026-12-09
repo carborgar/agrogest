@@ -17,84 +17,10 @@
 Parcelas agrupadas por casetilla (punto de reparto), igual que en Preparar productos.
 Tarjetas en vez de lista densa: son pocos elementos y se agradecen más visuales.
 {% endcomment %}
-<style>
-.pl { --pl-ink: #1B1F1A; --pl-muted: #5F665C; --pl-line: #E6E9E3; --pl-g1: #1F5F24; }
-
-/* Cultivos: etiquetas compactas */
-.pl-crops { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
-.pl-crop {
-    display: inline-flex; align-items: center; gap: .45rem;
-    padding: .3rem .75rem .3rem .3rem; border-radius: 999px;
-    background: #fff; border: 1px solid var(--pl-line); font-size: .82rem; color: var(--pl-muted);
-}
-.pl-crop b { color: var(--pl-ink); font-weight: 600; }
-.pl-crop-ini {
-    display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
-    border-radius: 50%; background: #E3F1E4; color: var(--pl-g1); font-size: .72rem; font-weight: 800;
-}
-
-/* Grupo (casetilla o sin casetilla) */
-.pl-group { background: #fff; border: 1px solid var(--pl-line); border-radius: 18px; margin-bottom: 1.25rem; }
-.pl-group-head {
-    display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem;
-    background: #fff; border-bottom: 1px solid #D9DED5; border-radius: 18px 18px 0 0;
-}
-.pl-group-icon {
-    flex: none; display: flex; align-items: center; justify-content: center;
-    width: 42px; height: 42px; border-radius: 12px; background: #D8ECD9; color: var(--pl-g1); font-size: 1.05rem;
-}
-.pl-group--solo .pl-group-icon { background: #EEF1EC; color: #3D4A3E; }
-.pl-group-name { font-size: 1.05rem; font-weight: 800; color: var(--pl-ink); line-height: 1.2; }
-.pl-group-meta { font-size: .8rem; color: var(--pl-muted); }
-.pl-group-tools { display: flex; gap: .35rem; margin-left: auto; flex: none; }
-.pl-btn {
-    display: inline-flex; align-items: center; gap: .4rem; height: 36px; padding: 0 .75rem;
-    border: 1px solid var(--pl-line); border-radius: 9px; background: #fff;
-    font-size: .8rem; font-weight: 600; color: var(--pl-ink); text-decoration: none; white-space: nowrap;
-}
-.pl-btn:hover { border-color: #4CAF50; color: var(--pl-g1); }
-.pl-btn--icon { width: 36px; justify-content: center; padding: 0; }
-
-.pl-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; padding: .9rem; }
-.pl-empty {
-    margin: .9rem; padding: .8rem 1rem; border: 1.5px dashed #D5DCD1; border-radius: 12px;
-    font-size: .85rem; color: var(--pl-muted);
-}
-
-/* Tarjeta de parcela */
-.pl-field {
-    position: relative; display: flex; flex-direction: column; gap: .7rem;
-    padding: .8rem .9rem; border: 1px solid var(--pl-line); border-radius: 14px; background: #fff;
-    transition: border-color .15s, box-shadow .15s;
-}
-.pl-field:hover { border-color: #C9D3C5; box-shadow: 0 6px 18px rgba(27,31,26,.07); }
-.pl-stretch { position: absolute; inset: 0; z-index: 1; border-radius: 14px; }
-.pl-stretch:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
-.pl-above { position: relative; z-index: 2; }
-.pl-field-top { display: flex; align-items: flex-start; gap: .5rem; }
-.pl-field-top > .min-w-0 { flex: 1; }
-.pl-field-name { font-weight: 700; color: var(--pl-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-field-meta { font-size: .78rem; color: var(--pl-muted); }
-.pl-field-ha { flex: none; font-size: 1.2rem; font-weight: 800; color: var(--pl-ink); line-height: 1.2; white-space: nowrap; }
-.pl-field-ha small { font-size: .72rem; font-weight: 500; color: var(--pl-muted); }
-.pl-tool {
-    display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: -2px -6px 0 0;
-    border: 0; border-radius: 8px; background: transparent; color: var(--pl-muted);
-}
-.pl-tool:hover { background: #F0F2EE; color: var(--pl-ink); }
-.pl-group:has(.dropdown-menu.show), .pl-field:has(.dropdown-menu.show) { position: relative; z-index: 30; }
-
-@media (max-width: 575px) {
-    .pl-fields { grid-template-columns: 1fr; gap: .6rem; padding: .7rem; }
-    .pl-group-head { padding: .8rem; align-items: flex-start; }
-    .pl-btn-label { display: none; }
-    .pl-btn { width: 36px; justify-content: center; padding: 0; }
-}
-</style>
 {% endblock %}
 
 {% block content %}
-<div class="pl">
+<div class="fl">
 
 {% if not fields and not storage_point_groups %}
 <div class="empty-state text-center py-5">
@@ -183,7 +109,6 @@ Tarjetas en vez de lista densa: son pocos elementos y se agradecen más visuales
 </div>
 
 {# Móvil: «Nueva parcela» como botón flotante, igual que en Tratamientos #}
-<div class="tl-fab-spacer d-md-none"></div>
 <a class="tl-fab d-md-none" href="{% url 'field-create' %}" aria-label="Nueva parcela" title="Nueva parcela">
     <i class="fa fa-plus" aria-hidden="true"></i>
 </a>

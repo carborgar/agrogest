@@ -242,7 +242,7 @@ class TestDashboardWeather:
     GEOMETRY = '{"type": "Polygon", "coordinates": [[[-0.4, 39.4], [-0.39, 39.4], [-0.39, 39.41], [-0.4, 39.4]]]}'
 
     def _show(self, client, flag=True, key='clave'):
-        with patch('farm.views.dashboard_views.is_enabled', return_value=flag), \
+        with patch('weather.availability.is_enabled', return_value=flag), \
                 override_settings(AEMET_API_KEY=key):
             return _get(client)
 
@@ -278,3 +278,108 @@ class TestDashboardWeather:
 
         assert response.context['show_weather'] is False
         assert 'hmWeather' not in response.content.decode()
+
+
+@pytest.mark.django_db
+class TestDashboardHero:
+
+    def test_overdue_go_to_the_dark_block_and_not_repeated_in_todo(self, setup):
+        client, org, field, machine = setup
+        old = _spray(org, field, machine, name='ANTIGUO', date=_days(-9))
+        _spray(org, field, machine, name='RECIENTE', date=_days(-2))
+        _spray(org, field, machine, name='PROXIMO', date=_days(2))
+
+        response = _get(client)
+        html = response.content.decode()
+        todo = html.split('id="hm-todo-title"')[1].split('id="hm-recent-title"')[0]
+
+        assert response.context['hero_overdue'] is True
+        assert [b['name'] for b in response.context['hero_batches']] == ['ANTIGUO', 'RECIENTE']
+        assert '2 atrasados' in html
+        assert 'ANTIGUO' not in todo and 'PROXIMO' in todo
+        assert html.count(f'function finishTreatment_{old.pk}(') == 1
+
+    def test_dark_block_shows_three_batches_and_the_sheet_all(self, setup):
+        client, org, field, machine = setup
+        for i in range(12):
+            _spray(org, field, machine, name=f'T{i}', date=_days(-1 - i))
+
+        response = _get(client)
+        html = response.content.decode()
+
+        assert len(response.context['hero_batches']) == 3
+        assert len(response.context['overdue_batches']) == 12
+        assert 'Ver los 12' in html and 'id="overdueSheet"' in html
+        assert all(f'function finishTreatment_{t.pk}(' in html for t in response.context['overdue_shown'])
+
+    def test_same_name_and_mix_in_several_fields_is_one_batch(self, setup):
+        client, org, field, machine = setup
+        cobre = ProductFactory(organization=org)
+        for i, f in enumerate([field, FieldFactory(organization=org), FieldFactory(organization=org)]):
+            t = _spray(org, f, machine, name='Cobre preventivo', date=_days(-3 - i))
+            TreatmentProductFactory(treatment=t, product=cobre, organization=org)
+        _spray(org, field, machine, name='Cobre preventivo', date=_days(-1))   # otra mezcla: otra tanda
+
+        response = _get(client)
+        batches = response.context['overdue_batches']
+
+        assert [len(b['treatments']) for b in batches] == [3, 1]
+        assert batches[0]['oldest'] == _days(-5)
+        assert '3 parcelas' in response.content.decode()
+
+    def test_a_single_overdue_keeps_the_big_layout(self, setup):
+        client, org, field, machine = setup
+        t = _spray(org, field, machine, name='SOLO', date=_days(-2))
+
+        response = _get(client)
+
+        assert response.context['hero_items'] == [t] and response.context['overdue_batches'] == []
+        assert 'Ver preparación' in response.content.decode()
+
+    def test_without_overdue_the_next_one_is_highlighted_and_stays_in_todo(self, setup):
+        client, org, field, machine = setup
+        _spray(org, field, machine, name='LUEGO', date=_days(5))
+        nxt = _spray(org, field, machine, name='PRIMERO', date=_days(1))
+
+        response = _get(client)
+        html = response.content.decode()
+        todo = html.split('id="hm-todo-title"')[1].split('id="hm-recent-title"')[0]
+
+        assert response.context['hero_overdue'] is False
+        assert response.context['hero_items'] == [nxt]
+        assert 'Lo siguiente' in html and 'PRIMERO' in todo
+
+    def test_batch_counts_distinct_fields(self, setup):
+        client, org, field, machine = setup
+        other = FieldFactory(organization=org)
+        for f, d in [(field, -6), (field, -3), (other, -4)]:
+            _spray(org, f, machine, name='Cobre', date=_days(d))
+
+        response = _get(client)
+        batch = response.context['overdue_batches'][0]
+
+        assert batch['fields'] == 2 and len(batch['treatments']) == 3
+        assert '2 parcelas (3 tratamientos)' in response.content.decode()
+
+    def test_overdue_beyond_the_sheet_limit_are_announced(self, setup, monkeypatch):
+        client, org, field, machine = setup
+        monkeypatch.setattr('farm.views.dashboard_views.FieldDashboardView.sheet_limit', 4)
+        for i in range(6):
+            _spray(org, field, machine, name=f'T{i}', date=_days(-1 - i))
+
+        html = _get(client).content.decode()
+
+        assert 'Agrupados los 4 más antiguos de 6' in html
+
+
+@pytest.mark.django_db
+class TestDashboardLayout:
+
+    def test_layout_variants(self, setup):
+        client, org, field, machine = setup
+        html = _get(client).content.decode()
+        assert 'hm-layout hm-layout--no-hero hm-layout--no-wx' in html   # sin trabajo ni tiempo
+
+        _spray(org, field, machine, date=_days(-1))
+        html = _get(client).content.decode()
+        assert 'class="hm-layout hm-layout--no-wx"' in html

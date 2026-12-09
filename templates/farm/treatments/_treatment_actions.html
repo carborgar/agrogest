@@ -6,66 +6,64 @@
         const isFertigation = {{ treatment.is_fertigation|yesno:"true,false" }};
         const waterPerHa = {{ treatment.water_per_ha|default:0 }};
 
-        Swal.fire({
+        AgDialog.fire({
             title: 'Finalizar tratamiento',
             html: `
-              <form id="finishSwalForm_${treatmentId}" class="text-start">
+              <div id="finishForm_${treatmentId}" class="text-start">
                 <div class="mb-3">
-                  <label for="swalFinishDate_${treatmentId}" class="form-label">Fecha de finalización</label>
-                  <input type="date" class="form-control" id="swalFinishDate_${treatmentId}" required>
+                  <label for="finishDate_${treatmentId}" class="form-label">Fecha de finalización</label>
+                  <input type="date" class="form-control" id="finishDate_${treatmentId}" required>
                 </div>
                 ${!isFertigation ? `
                 <div class="mb-3">
-                  <label for="swalFinalWater_${treatmentId}" class="form-label">Mojado final (litros/ha)</label>
-                  <input type="number" class="form-control" id="swalFinalWater_${treatmentId}"
+                  <label for="finishWater_${treatmentId}" class="form-label">Mojado final (litros/ha)</label>
+                  <input type="number" class="form-control" id="finishWater_${treatmentId}"
                     value="${waterPerHa}" min="1" step="1" required
                     oninput="this.value = Math.round(this.value);
-                             document.getElementById('swalTotalWater_${treatmentId}').value = Math.round(this.value * ${fieldArea})">
+                             document.getElementById('finishTotal_${treatmentId}').value = Math.round(this.value * ${fieldArea})">
                 </div>
                 <div class="mb-3">
-                  <label for="swalTotalWater_${treatmentId}" class="form-label">Total agua utilizada (litros)</label>
-                  <input type="number" class="form-control" id="swalTotalWater_${treatmentId}"
+                  <label for="finishTotal_${treatmentId}" class="form-label">Total agua utilizada (litros)</label>
+                  <input type="number" class="form-control" id="finishTotal_${treatmentId}"
                     value="${Math.round(waterPerHa * fieldArea)}" min="1" step="1" required
                     oninput="this.value = Math.round(this.value);
-                             document.getElementById('swalFinalWater_${treatmentId}').value = Math.round(this.value / ${fieldArea})">
+                             document.getElementById('finishWater_${treatmentId}').value = Math.round(this.value / ${fieldArea})">
                 </div>
                 ` : ''}
-              </form>
+              </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'Finalizar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#198754',
             preConfirm: () => {
-                const finishDate = document.getElementById(`swalFinishDate_${treatmentId}`).value;
+                const finishDate = document.getElementById(`finishDate_${treatmentId}`).value;
                 if (!finishDate) {
-                    Swal.showValidationMessage('Por favor, ingresa una fecha de finalización');
+                    AgDialog.showValidationMessage('Por favor, ingresa una fecha de finalización');
                     return false;
                 }
                 if (!isFertigation) {
-                    const finalWater = parseFloat(document.getElementById(`swalFinalWater_${treatmentId}`).value);
-                    const totalWater = parseFloat(document.getElementById(`swalTotalWater_${treatmentId}`).value);
+                    const finalWater = parseFloat(document.getElementById(`finishWater_${treatmentId}`).value);
+                    const totalWater = parseFloat(document.getElementById(`finishTotal_${treatmentId}`).value);
                     if (!finalWater || finalWater < 1 || !Number.isInteger(finalWater)) {
-                        Swal.showValidationMessage('El mojado final debe ser un número entero mayor que 0');
+                        AgDialog.showValidationMessage('El mojado final debe ser un número entero mayor que 0');
                         return false;
                     }
                     if (!totalWater || totalWater < 1 || !Number.isInteger(totalWater)) {
-                        Swal.showValidationMessage('El total de litros debe ser un número entero mayor que 0');
+                        AgDialog.showValidationMessage('El total de litros debe ser un número entero mayor que 0');
                         return false;
                     }
                     return { finishDate, finalWater };
                 }
                 return { finishDate, finalWater: null };
             },
-            heightAuto: false,
             didOpen: () => {
                 // Fecha local (toISOString usa UTC: entre 00:00 y 02:00 en España daría el día anterior)
                 const n = new Date();
                 const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
-                document.getElementById(`swalFinishDate_${treatmentId}`).value = today;
+                document.getElementById(`finishDate_${treatmentId}`).value = today;
                 if (!isFertigation) {
-                    document.getElementById(`swalFinalWater_${treatmentId}`).value = Math.round(waterPerHa);
-                    document.getElementById(`swalTotalWater_${treatmentId}`).value = Math.round(waterPerHa * fieldArea);
+                    document.getElementById(`finishWater_${treatmentId}`).value = Math.round(waterPerHa);
+                    document.getElementById(`finishTotal_${treatmentId}`).value = Math.round(waterPerHa * fieldArea);
                 }
             }
         }).then((result) => {

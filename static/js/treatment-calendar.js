@@ -202,18 +202,18 @@ document.addEventListener('DOMContentLoaded', function () {
     // Aviso de "movido" con opción de deshacer (común a arrastrar y a cambiar la fecha desde el detalle)
     function announceMove(id, oldDate, newDate, status) {
         refetchAll(); // el estado (pendiente/atrasado) puede cambiar al mover
-        Swal.fire({
-            toast: true, position: 'bottom', icon: 'success',
+        AgDialog.fire({
+            toast: true, icon: 'success',
             title: `${status === 'completed' ? 'Finalización movida al' : 'Movido al'} ${formatDate(new Date(`${newDate}T00:00:00`))}`,
             showConfirmButton: true, confirmButtonText: 'Deshacer',
-            timer: 6000, timerProgressBar: true, heightAuto: false,
+            timer: 6000,
         }).then(result => {
             if (result.isConfirmed) moveTreatment(id, oldDate).then(refetchAll).catch(() => refetchAll());
         });
     }
 
     function moveError() {
-        Swal.fire({ toast: true, position: 'bottom', icon: 'error', title: 'No se pudo mover el tratamiento', showConfirmButton: false, timer: 3500, heightAuto: false });
+        AgDialog.fire({ toast: true, icon: 'error', title: 'No se pudo mover el tratamiento', showConfirmButton: false, timer: 3500 });
     }
 
     function onEventDrop(info) {
@@ -395,9 +395,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const waterPerHa = Math.round(Number(data.real_water_per_ha || data.water_per_ha) || 0);
         const today = toDateStr(new Date());
 
-        Swal.fire({
+        AgDialog.fire({
             title: 'Finalizar tratamiento',
-            heightAuto: false,
             html: `
               <form class="text-start" onsubmit="return false">
                 <div class="mb-3">
@@ -414,7 +413,6 @@ document.addEventListener('DOMContentLoaded', function () {
             showCancelButton: true,
             confirmButtonText: 'Finalizar',
             cancelButtonText: 'Cancelar',
-            customClass: { confirmButton: 'cal-swal-confirm' },
             didOpen: () => {
                 document.getElementById('cal-finish-water')?.addEventListener('input', (e) => {
                     document.getElementById('cal-finish-total').textContent = `Total: ${formatNumber(Math.round(e.target.value) * area, 0)} L`;
@@ -422,11 +420,11 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             preConfirm: () => {
                 const finishDate = document.getElementById('cal-finish-date').value;
-                if (!finishDate) { Swal.showValidationMessage('Indica la fecha de finalización'); return false; }
+                if (!finishDate) { AgDialog.showValidationMessage('Indica la fecha de finalización'); return false; }
                 if (isFertigation) return { finishDate, water: null };
                 const water = Number(document.getElementById('cal-finish-water').value);
                 if (!Number.isInteger(water) || water < 1) {
-                    Swal.showValidationMessage('El mojado final debe ser un número entero mayor que 0');
+                    AgDialog.showValidationMessage('El mojado final debe ser un número entero mayor que 0');
                     return false;
                 }
                 return { finishDate, water };
@@ -439,9 +437,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(r => { if (!r.ok) throw new Error(); return r.json(); })
                 .then(() => {
                     refetchAll();
-                    Swal.fire({ toast: true, position: 'bottom', icon: 'success', title: 'Tratamiento finalizado', showConfirmButton: false, timer: 3000, heightAuto: false });
+                    AgDialog.fire({ toast: true, icon: 'success', title: 'Tratamiento finalizado', showConfirmButton: false, timer: 3000 });
                 })
-                .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Hubo un problema. Verifica los datos e inténtalo de nuevo.', heightAuto: false }));
+                .catch(() => AgDialog.fire({ icon: 'error', title: 'Error', text: 'Hubo un problema. Verifica los datos e inténtalo de nuevo.' }));
         });
     }
 
@@ -519,7 +517,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const mapEvent = (t) => ({ id: t.id, title: t.name, start: fromStr(t.date), startStr: t.date, extendedProps: t });
     const fmt = (opts, d) => new Intl.DateTimeFormat('es-ES', opts).format(d);
     const cap = (str) => str.charAt(0).toUpperCase() + str.slice(1);
-    const mToast = (icon, title) => Swal.fire({ toast: true, position: 'bottom', icon, title, showConfirmButton: false, timer: 3000, heightAuto: false });
+    const mToast = (icon, title) => AgDialog.fire({ toast: true, icon, title, showConfirmButton: false, timer: 3000 });
 
     // Rango visible [inicio, fin): una semana, o las semanas completas que cubren el mes
     function mRange() {

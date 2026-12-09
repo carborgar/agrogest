@@ -1,0 +1,26 @@
+{% load custom_filters %}
+{# Datos del tratamiento pendiente: dónde y cuándo. Mojado, cubas y agua están en el bloque oscuro. #}
+<section aria-label="Datos del tratamiento" class="card card-flat dt-facts mb-3">
+    <div class="dt-cell">
+        <div class="dt-label">Parcela</div>
+        <div class="dt-value">{{ treatment.field.name }}</div>
+        <div class="dt-sub">
+            {% if treatment.is_partial_treatment %}{{ treatment.applied_area }} de {{ treatment.field.area }} ha{% if treatment.zone_notes %} · {{ treatment.zone_notes }}{% endif %}{% else %}{{ treatment.effective_area }} ha{% endif %}
+        </div>
+    </div>
+    <div class="dt-cell">
+        <div class="dt-label">Programado</div>
+        <div class="dt-value">{{ treatment.date|date:"d/m/Y" }}</div>
+        {% with days=treatment.date|days_from_today %}
+        {% if days < 0 %}
+        <span class="badge rounded-pill px-2 lh-sm mt-1 dt-tone-0">{{ days|cut:"-" }} día{{ days|cut:"-"|pluralize }} de retraso</span>
+        {% elif days == 0 %}
+        <span class="badge rounded-pill px-2 lh-sm mt-1 dt-tone-1">Hoy</span>
+        {% elif days <= 15 %}
+        <span class="badge rounded-pill px-2 lh-sm mt-1 dt-tone-1">{% if days == 1 %}Mañana{% else %}En {{ days }} días{% endif %}</span>
+        {% else %}
+        <div class="dt-sub">En {{ days }} días</div>
+        {% endif %}
+        {% endwith %}
+    </div>
+</section>

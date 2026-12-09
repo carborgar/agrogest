@@ -1,32 +1,13 @@
 {% load static_versioned %}
-<!-- Footer -->
-<footer class="footer py-4 mt-auto d-print-none">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
-                    <img alt="" class="app-logo" height="22" src="{% static_v 'img/icons/app-icon.svg' %}" width="22">
-                    <h5 class="fw-bold mb-0">AgroGest</h5>
-                </div>
-                <p class="mb-0">Simplificando la gestión de tratamientos agrícolas</p>
-            </div>
-            <div class="col-md-6 text-center text-md-end">
-                <p class="mb-2 small">Proyecto de
-                    <a href="https://github.com/carborgar" target="_blank" class="text-decoration-none">@carborgar</a>
-                </p>
-                <div>
-                    <a class="social-icon" href="https://github.com/carborgar/agrogest" target="_blank" title="Repositorio en GitHub">
-                        <i class="bi bi-github"></i>
-                    </a>
-                    <a class="social-icon" href="https://www.linkedin.com/in/carlosborja93/" target="_blank" title="LinkedIn">
-                        <i class="bi bi-linkedin"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <hr class="footer-divider">
-        <div class="text-center">
-            <small class="footer-copyright">© {% now "Y" %} AgroGest. Todos los derechos reservados.</small>
-        </div>
+<footer class="footer d-print-none">
+    <div class="footer-brand">
+        <img alt="" class="app-logo" height="20" src="{% static_v 'img/icons/app-icon.svg' %}" width="20">
+        <span><b>AgroGest</b> · Simplificando la gestión de tratamientos agrícolas</span>
     </div>
+    <div class="footer-links">
+        <span>Proyecto de <a href="https://github.com/carborgar" rel="noopener" target="_blank">@carborgar</a></span>
+        <a aria-label="Repositorio en GitHub" class="social-icon" href="https://github.com/carborgar/agrogest" rel="noopener" target="_blank" title="Repositorio en GitHub"><i aria-hidden="true" class="bi bi-github"></i></a>
+        <a aria-label="LinkedIn" class="social-icon" href="https://www.linkedin.com/in/carlosborja93/" rel="noopener" target="_blank" title="LinkedIn"><i aria-hidden="true" class="bi bi-linkedin"></i></a>
+    </div>
+    <small class="footer-copyright">© {% now "Y" %} AgroGest. Todos los derechos reservados.</small>
 </footer>

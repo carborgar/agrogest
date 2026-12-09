@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 custom_filters %}
+{% load custom_filters %}
 
 {% block header %}Gastos{% endblock %}
 {% block sub_header %}<span class="d-none d-md-inline">Mano de obra, agua, cuotas y demás gastos que no son productos.</span>{% endblock %}
@@ -193,14 +193,13 @@
 {% if page_obj.has_other_pages %}
 <p class="text-muted pt-2 mb-0 small">Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ expense_count }} gastos</p>
 {% with request.GET.urlencode as querystring %}
-<div class="mt-3">{% bootstrap_pagination page_obj pages_to_show="5" extra="&"|add:querystring %}</div>
+{% include "ag/_pagination.html" with page=page_obj querystring=querystring %}
 {% endwith %}
 {% endif %}
 
 {% endif %}
 
 {# Móvil: «Nuevo gasto» como botón flotante, al alcance del pulgar #}
-<div class="tl-fab-spacer d-md-none"></div>
 <a class="tl-fab d-md-none" href="{% url 'expense-create' %}" aria-label="Nuevo gasto" title="Nuevo gasto">
     <i class="fa fa-plus" aria-hidden="true"></i>
 </a>

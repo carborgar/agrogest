@@ -1,0 +1,73 @@
+{% load custom_filters %}
+{% comment %}
+Inicio: lo urgente en el bloque oscuro (ag-hero).
+- Un atrasado: en grande, con cubas, agua y coste.
+- Varios: por tandas (mismo nombre y mezcla), las 3 más antiguas; una tanda de varias parcelas se
+  despliega con una fila por parcela, cada una con su «Hecho». «Ver los N» abre la hoja con todas.
+- Sin atrasados: el siguiente de los próximos 7 días, en grande.
+Las filas no repiten el menú ⋮: el detalle está a un toque.
+{% endcomment %}
+{% with first=hero_first overdue_total=groups.0.total %}
+<section aria-labelledby="hmHeroTitle" class="ag-hero">
+    <div class="ag-hero-top">
+        {% if hero_overdue %}
+        <h2 class="ag-hero-pill ag-hero-pill--0 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-triangle-exclamation"></i>{% if overdue_total == 1 %}Atrasado · {{ first.date|relative_days }}{% else %}{{ overdue_total }} atrasados{% endif %}</h2>
+        {% if overdue_batches|length > hero_batches|length %}<button aria-controls="overdueSheet" class="ag-hero-more" data-bs-target="#overdueSheet" data-bs-toggle="offcanvas" type="button">Ver los {{ overdue_total }}</button>{% elif overdue_batches %}<a class="ag-hero-more" href="{{ groups.0.url }}">En Tratamientos</a>{% elif hero_items|length == 1 %}<span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>{% endif %}
+        {% else %}
+        <h2 class="ag-hero-pill ag-hero-pill--1 m-0" id="hmHeroTitle"><i aria-hidden="true" class="fa fa-clock"></i>Lo siguiente · {{ first.date|relative_days }}</h2>
+        <span class="ag-hero-when">{{ first.date|date:"D j b"|capfirst }}</span>
+        {% endif %}
+    </div>
+
+    {% if hero_items|length == 1 %}
+    {% with t=first loads=first.calculate_machine_loads %}
+    <div>
+        <h3 class="ag-hero-name"><a href="{% url 'treatment-detail' t.id %}">{{ t.name }}</a></h3>
+        <div class="ag-hero-sub">
+            <span><i aria-hidden="true" class="fa fa-{{ t|treatment_type_icon }} me-1"></i>{{ t.get_type_display }}</span>
+            <span>· {{ t.field.name }} · {{ t.effective_area }} ha</span>
+        </div>
+    </div>
+    <dl class="ag-hero-facts">
+        {% if loads %}
+        <div><dt>{% if loads.full_loads and loads.partial_load %}{{ loads.full_loads }} llena{{ loads.full_loads|pluralize }} + 1 de {{ loads.partial_water|floatformat:"0" }} L{% elif loads.full_loads %}llena{{ loads.full_loads|pluralize }}{% else %}de {{ loads.partial_water|floatformat:"0" }} L{% endif %}</dt>
+            <dd>{{ loads.full_loads|add:loads.partial_load|default:1 }} cuba{{ loads.full_loads|add:loads.partial_load|default:1|pluralize }}</dd></div>
+        <div><dt>de agua</dt><dd>{{ loads.total_water|floatformat:"0" }} L</dd></div>
+        {% else %}
+        <div><dt>productos</dt><dd>{{ t.treatmentproduct_set.all|length }}</dd></div>
+        {% endif %}
+        <div><dt>coste previsto</dt><dd>{{ t|treatment_total_cost|floatformat:"2" }} €</dd></div>
+    </dl>
+    <p class="ag-hero-wx m-0" data-wx-field="{{ t.field_id }}" hidden></p>
+    <div class="ag-hero-act">
+        <a class="btn btn-light" href="{% url 'treatment-detail' t.id %}">Ver preparación</a>
+        <button class="btn btn-glass" onclick="finishTreatment_{{ t.id }}()" type="button"><i aria-hidden="true" class="fa fa-check me-1"></i>Hecho</button>
+    </div>
+    {% endwith %}
+    {% elif hero_batches %}
+    <ul class="ag-hero-rows">
+        {% for batch in hero_batches %}{% include "farm/fields/_overdue_batch.html" with open=False %}{% endfor %}
+    </ul>
+    {% endif %}
+    {% if overdue_total > overdue_shown|length and overdue_shown %}<p class="ag-sheet-note">Agrupados los {{ overdue_shown|length }} más antiguos de {{ overdue_total }}.</p>{% endif %}
+</section>
+
+{% if overdue_batches|length > hero_batches|length %}
+{# «Ver los N»: hoja desde abajo en móvil, panel lateral en escritorio; todas las tandas desplegadas #}
+<div aria-labelledby="overdueSheetTitle" class="offcanvas offcanvas-bottom ag-sheet ag-sheet--dark" id="overdueSheet" tabindex="-1">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="overdueSheetTitle">{{ overdue_total }} atrasados</h2>
+        <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="offcanvas" type="button"></button>
+    </div>
+    <div class="offcanvas-body">
+        <ul class="ag-hero-rows">
+            {% for batch in overdue_batches %}{% include "farm/fields/_overdue_batch.html" with open=True %}{% endfor %}
+        </ul>
+        {% if overdue_total > overdue_shown|length %}<p class="ag-sheet-note">Se muestran los {{ overdue_shown|length }} más antiguos.</p>{% endif %}
+        <a class="ag-sheet-link" href="{{ groups.0.url }}">Abrir en Tratamientos <i aria-hidden="true" class="fa fa-arrow-right ms-1"></i></a>
+    </div>
+</div>
+{% endif %}
+{# Los atrasados del bloque no salen en «Qué toca»: sus funciones de finalizar se definen aquí #}
+{% if hero_overdue %}{% for t in overdue_shown|default:hero_items %}{% include 'farm/treatments/_treatment_actions.html' with treatment=t %}{% endfor %}{% endif %}
+{% endwith %}

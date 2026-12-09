@@ -1,0 +1,14 @@
+{% load custom_filters %}
+{# Productos de un atrasado, desplegables: dosis por cuba llena (y la última) o total. Requiere t y loads. #}
+{% with products=t.treatmentproduct_set.all %}{% if products %}
+<details class="ag-hero-rdet">
+    <summary>{{ products|length }} producto{{ products|length|pluralize }}{% if loads.full_loads %} · por cuba llena{% elif loads %} · en la cuba{% endif %}</summary>
+    <ul>
+        {% for tp in products %}
+        <li><span>{{ tp.product.name }}{% if tp.total_overridden %} <i aria-label="Dosis personalizada" class="fa fa-pen-to-square"></i>{% endif %}</span>
+            <b>{% if loads.full_loads %}{% with per_load=tp.get_dose_per_load %}{% if per_load is not None %}{{ per_load|floatformat:"-2" }}{% else %}—{% endif %}{% endwith %}{% elif loads %}{{ tp|partial_load_dose|floatformat:"-2" }}{% else %}{{ tp.total_dose|floatformat:"-2" }}{% endif %} {{ tp.total_dose_unit }}</b>
+            {% if loads.full_loads and loads.partial_load %}<small>última ({{ loads.partial_water }} L): {{ tp|partial_load_dose|floatformat:"-2" }} {{ tp.total_dose_unit }}</small>{% endif %}</li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}{% endwith %}

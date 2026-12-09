@@ -11,7 +11,7 @@ from django.db.models.functions import RowNumber
 from farm.models import Treatment, TreatmentProduct
 from farm.treatment_similarity import group_similar, label_groups
 
-COLORS = 12      # tonos .bf-c0…11 en treatment-styles.css; desde el 13.º grupo se repiten con borde discontinuo
+COLORS = 12      # tonos .bf-c0…11 en ag-app.css; desde el 13.º grupo se repiten con borde discontinuo
 COLOR_BASE = 10  # últimos hechos por parcela sobre los que se fijan los colores (el N más alto)
 
 

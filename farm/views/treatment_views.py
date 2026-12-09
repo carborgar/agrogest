@@ -53,11 +53,37 @@ class TreatmentListView(BaseSecureViewMixin, ListView):
         como rango por defecto para que el listado esté acotado.
         """
         current_year = date.today().year
-        from_in_get = 'date_from' in self.request.GET
-        to_in_get = 'date_to' in self.request.GET
-        date_from = self.request.GET.get('date_from') if from_in_get else f'{current_year}-01-01'
-        date_to = self.request.GET.get('date_to') if to_in_get else f'{current_year}-12-31'
-        return date_from, date_to, not from_in_get, not to_in_get
+        default_from, default_to = f'{current_year}-01-01', f'{current_year}-12-31'
+        date_from = self.request.GET.get('date_from', default_from)
+        date_to = self.request.GET.get('date_to', default_to)
+        # Elegir «Este año» a mano equivale al valor por defecto: no cuenta como filtro
+        return date_from, date_to, date_from == default_from, date_to == default_to
+
+    @staticmethod
+    def _period_text(date_from, date_to):
+        """Rango a medida legible: «01/03/2026 – 01/04/2026», «Desde 01/03/2026», «Hasta …»."""
+        def fmt(value):
+            try:
+                return date.fromisoformat(value).strftime('%d/%m/%Y')
+            except (TypeError, ValueError):
+                return value
+        if date_from and date_to:
+            return f'{fmt(date_from)} – {fmt(date_to)}'
+        return f'Desde {fmt(date_from)}' if date_from else f'Hasta {fmt(date_to)}'
+
+    @staticmethod
+    def _period_presets(date_from, date_to):
+        """Atajos de periodo del panel de filtros: rellenan Desde/Hasta (que siguen editables)."""
+        year = date.today().year
+        presets = [
+            ('Este año', f'{year}-01-01', f'{year}-12-31'),
+            ('Año pasado', f'{year - 1}-01-01', f'{year - 1}-12-31'),
+            ('Todo', '', ''),
+        ]
+        return [
+            {'label': label, 'from': f, 'to': t, 'active': (date_from, date_to) == (f, t)}
+            for label, f, t in presets
+        ]
 
     def _filtered_queryset(self, apply_status=True):
         """Queryset con todos los filtros del GET aplicados (sin anotar ni ordenar).
@@ -171,6 +197,9 @@ class TreatmentListView(BaseSecureViewMixin, ListView):
         context['date_to'] = date_to
         context['date_from_is_default'] = date_from_is_default
         context['date_to_is_default'] = date_to_is_default
+        context['period_presets'] = self._period_presets(date_from, date_to)
+        context['period_label'] = next((p['label'] for p in context['period_presets'] if p['active']), None)
+        context['period_display'] = context['period_label'] or self._period_text(date_from, date_to)
         context['product_types'] = ProductType.ownership_objects.get_queryset_for_user(self.request.user)
         context['selected_product_types'] = selected_product_types
         # Contador de «Filtrar por producto» (en la plantilla, length|add con listas daba siempre 0)
@@ -275,6 +304,14 @@ class TreatmentDetailView(BaseSecureViewMixin, DetailView):
 
         # Cubas (solo pulverización con máquina y mojado; fertirrigación no lleva)
         context['load_info'] = self.object.calculate_machine_loads()
+        # Cubas dibujadas en la hoja de trabajo: hasta 12 llenas (el resto, «+N») y la última con su nivel
+        load_info = context['load_info']
+        if load_info:
+            full = load_info['full_loads']
+            context['cuba_icons'] = range(min(full, 12))
+            context['cuba_icons_more'] = max(full - 12, 0)
+            capacity = self.object.machine.capacity
+            context['cuba_partial_pct'] = max(4, round(load_info['partial_water'] * 100 / capacity)) if capacity else 0
 
         # Tono de la pastilla de fecha: mismo criterio que los grupos del listado
         # 0 atrasado · 1 próximos 15 días · 2 más adelante · 3 completado

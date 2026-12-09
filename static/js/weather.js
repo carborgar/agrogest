@@ -61,5 +61,31 @@ window.AgroWeather = (function () {
         return muni.stale ? `Sin datos nuevos de AEMET · actualizado ${when}` : `Actualizado ${when}`;
     }
 
-    return { localDate, hourOf, upcomingHours, okWindows, load, updatedNote };
+    // Horas buenas que quedan hoy en el municipio de una parcela: {muni, windows}, o null si esa
+    // parcela no tiene previsión de hoy (sin contorno o fallo de AEMET).
+    function todayForField(munis, fieldId, now = new Date()) {
+        const muni = (munis || []).find(m => (m.fields || []).some(f => f.id === Number(fieldId)));
+        const today = muni && (muni.daily || []).find(d => d.date === localDate(now));
+        return today ? { muni, windows: okWindows(upcomingHours(today, now)) } : null;
+    }
+
+    // Rellena cada [data-wx-field] de `root` con las horas buenas de hoy de su parcela.
+    // Sin previsión, el elemento sigue oculto (no se afirma nada que no se sabe).
+    const hh = (h) => pad(h) + ':00';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+    function fillTodayLines(root, munis, now = new Date()) {
+        root.querySelectorAll('[data-wx-field]').forEach(el => {
+            const r = todayForField(munis, el.dataset.wxField, now);
+            if (!r) return;
+            const where = el.dataset.wxShort ? '' : ` en ${esc(r.muni.name)}`;
+            el.innerHTML = r.windows.length
+                ? `<i aria-hidden="true" class="fa fa-cloud-sun"></i><span>Hoy se puede tratar${where} <b>${r.windows.map(w => hh(w.from) + '–' + hh(w.to)).join(' · ')}</b></span>`
+                : `<i aria-hidden="true" class="fa fa-wind"></i><span>Hoy no quedan horas buenas para tratar${where}</span>`;
+            el.classList.toggle('is-bad', !r.windows.length);
+            el.hidden = false;
+        });
+    }
+
+    return { localDate, hourOf, upcomingHours, okWindows, load, updatedNote, todayForField, fillTodayLines, esc, hh };
 })();
