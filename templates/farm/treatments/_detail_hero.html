@@ -59,10 +59,6 @@ Pendiente: hoja de trabajo en el bloque oscuro. Lo primero, cuántas cubas hay q
             {% if treatment.is_partial_treatment %}<dd class="dt-hero-sub">de {{ treatment.field.area }} ha</dd>{% endif %}
         </div>
         {% endif %}
-        <div>
-            <dt>Productos</dt>
-            <dd>{{ products|length }}</dd>
-        </div>
         {% if has_prices %}
         <div>
             <dt>Coste previsto</dt>

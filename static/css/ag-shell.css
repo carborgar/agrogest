@@ -56,11 +56,11 @@
 .main-content { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: var(--tabbar-space); }
 @media (min-width: 768px) { .main-content { padding-bottom: 0; } }
 .page-header { padding: calc(14px + env(safe-area-inset-top)) 16px 14px; background: var(--surface); box-shadow: 0 1px 0 var(--sep); }   /* banda blanca: el título destaca sobre el fondo arena */
-.page-header-main { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; }
+.page-header-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
 .page-header-text { flex: 1 1 260px; min-width: 0; }
 .page-title { margin: 0; font: 700 clamp(1.75rem, 1.2rem + 2vw, 2.25rem)/1.1 var(--f-d); letter-spacing: -.028em; text-wrap: balance; overflow-wrap: anywhere; }
 .page-title > small, .page-title .small { font-size: .5em; font-weight: 600; letter-spacing: 0; color: var(--ink3); }
-.page-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: .3rem; color: var(--ink3); font-size: .95rem; }
+.page-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: .5rem; color: var(--ink3); font-size: .95rem; }
 .page-subtitle:empty { display: none; }
 .page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .page-header-actions:empty { display: none; }
