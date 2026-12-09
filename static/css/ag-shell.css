@@ -88,6 +88,15 @@
 /* En formularios la barra de pestañas deja sitio a la de guardar */
 body.tf-page .bottom-tab-bar { display: none; }
 body.tf-page .main-content { padding-bottom: 0; }
+/* Barras fijas sobre el contenido en móvil: el hueco va al final de .main-content (después del pie),
+   no en la página, para que nada —tampoco el pie— quede tapado al llegar abajo */
+@media (max-width: 767.98px) {
+    .main-content:has(.tl-fab) { padding-bottom: calc(var(--tabbar-space) + 64px); }            /* botón «+» flotante */
+    .main-content:has(.dt-actions) { padding-bottom: calc(var(--tabbar-space) + 84px); }        /* acciones del detalle */
+}
+@media (max-width: 991.98px) {
+    body.tf-page .main-content:has(.tf-summary) { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }   /* resumen fijo de los formularios */
+}
 
 /* ── Hoja «Más» ────────────────────────────────────────────────────────── */
 .more-title { margin: 1rem .25rem .5rem; font-size: .8rem; font-weight: 600; color: var(--ink3); letter-spacing: 0; }
