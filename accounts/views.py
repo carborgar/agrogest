@@ -2,13 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
-from django.shortcuts import render
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.generic import ListView, UpdateView
+from django.views.generic import ListView, TemplateView, UpdateView
 
 from accounts.forms import NotificationPreferencesForm
-from accounts.models import Notification, NotificationPreferences
+from accounts.models import Notification, NotificationPreferences, WidgetToken
 
 
 class CustomLoginView(LoginView):
@@ -89,3 +90,55 @@ class NotificationInboxView(LoginRequiredMixin, ListView):
 @login_required
 def dashboard_view(request):
     return render(request, 'accounts/dashboard.html', {'user': request.user})
+
+
+# ── Widget del iPhone (Scriptable) ─────────────────────────────────────
+WIDGET_SCRIPT = 'widget/agrogest-widget.js'
+WIDGET_URL_PLACEHOLDER = '__AGROGEST_URL__'
+
+
+def _widget_script(request) -> str:
+    """El script de Scriptable con la dirección de esta instalación ya puesta (sin el token)."""
+    from django.contrib.staticfiles import finders
+
+    path = finders.find(WIDGET_SCRIPT)
+    with open(path, encoding='utf-8') as fh:
+        source = fh.read()
+    return source.replace(WIDGET_URL_PLACEHOLDER, request.build_absolute_uri('/').rstrip('/'))
+
+
+class WidgetSetupView(LoginRequiredMixin, TemplateView):
+    """Generar o revocar el token del widget y copiar el script.
+
+    El token en claro solo se enseña en la respuesta del POST que lo crea (no se guarda), así que
+    esa respuesta no se cachea. Generar otro invalida el anterior.
+    """
+    template_name = 'accounts/widget.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['token'] = WidgetToken.objects.filter(user=self.request.user).first()
+        context['script'] = _widget_script(self.request)
+        context['app_url'] = self.request.build_absolute_uri('/').rstrip('/')
+        return context
+
+    def post(self, request, *args, **kwargs):
+        action = request.POST.get('action')
+        if action == 'revoke':
+            WidgetToken.objects.filter(user=request.user).delete()
+            messages.success(request, 'Token revocado. El widget dejará de actualizarse.')
+            return redirect('accounts:widget-setup')
+        if action != 'generate':
+            return redirect('accounts:widget-setup')
+        raw = WidgetToken.issue(request.user)
+        response = self.render_to_response(self.get_context_data(new_token=raw))
+        response['Cache-Control'] = 'no-store'
+        return response
+
+
+@login_required
+def widget_script(request):
+    """Descarga del script (`AgroGest.js`) para abrirlo con Scriptable desde Archivos."""
+    response = HttpResponse(_widget_script(request), content_type='text/javascript; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="AgroGest.js"'
+    return response

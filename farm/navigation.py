@@ -98,7 +98,7 @@ NAV_MATCH = {
 }
 
 # Páginas de la sección «Cuenta» de la hoja «Más»: marcan la pestaña «Más».
-ACCOUNT_URL_NAMES = frozenset({'notification-inbox', 'notification-preferences'})
+ACCOUNT_URL_NAMES = frozenset({'notification-inbox', 'notification-preferences', 'widget-setup'})
 
 
 def _url_name(request) -> str:

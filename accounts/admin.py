@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from accounts.models import User, Organization, NotificationPreferences, Notification
+from accounts.models import User, Organization, NotificationPreferences, Notification, WidgetToken
 from accounts.notification_service import _send_email
 
 
@@ -51,3 +51,13 @@ class NotificationAdmin(admin.ModelAdmin):
     search_fields = ('title', 'user__username')
     ordering = ('-created_at',)
 
+
+
+@admin.register(WidgetToken)
+class WidgetTokenAdmin(admin.ModelAdmin):
+    """Solo para ver y revocar (borrar): el token en claro no se guarda."""
+    list_display = ('user', 'hint', 'created_at', 'last_used_at')
+    readonly_fields = ('user', 'key_hash', 'hint', 'created_at', 'last_used_at')
+
+    def has_add_permission(self, request):
+        return False

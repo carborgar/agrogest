@@ -5,8 +5,9 @@ from django.db.models import Sum
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.utils.dateparse import parse_date
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
+from accounts.widget_auth import widget_token_required
 from core.decorators import api_login_required
 
 from .models import Field, Machine, Product, Treatment, TreatmentProduct
@@ -408,3 +409,21 @@ def get_no_price_products(user, fields, start_date, end_date):
     ]
     result.sort(key=lambda x: x['name'])
     return result
+
+
+@require_GET
+@widget_token_required
+def widget_data(request):
+    """
+    Datos del widget del iPhone (Scriptable). Autenticación: `Authorization: Bearer agw_…`.
+    GET /api/widget/?sections=treatments,products,weather (sin `sections`, todas).
+    """
+    from farm.widget import SECTIONS, build_payload
+
+    asked = [s.strip() for s in request.GET.get('sections', '').split(',') if s.strip()]
+    unknown = [s for s in asked if s not in SECTIONS]
+    if unknown:
+        return JsonResponse({'error': f"Sección desconocida: {', '.join(unknown)}"}, status=400)
+    response = JsonResponse(build_payload(request, asked or SECTIONS))
+    response['Cache-Control'] = 'no-store'   # datos de un usuario: ningún proxy debe guardarlos
+    return response

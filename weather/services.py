@@ -299,13 +299,15 @@ def _forecast_result(saved: dict, stale: bool) -> dict:
     return {"daily": saved["daily"], "updated_at": saved["updated_at"], "stale": stale}
 
 
-def get_weather_summary(fields) -> dict:
+def get_weather_summary(fields, budget: float | None = None) -> dict:
     """Previsión de los municipios de las parcelas, una entrada por municipio.
 
     AEMET es municipal: las parcelas de un mismo municipio comparten previsión, así que se
     agrupan y se pide una sola vez. `errors` lista las parcelas sin previsión y el motivo.
+    `budget`: segundos para consultar AEMET en esta carga; por defecto SUMMARY_BUDGET (el widget
+    del iPhone usa menos).
     """
-    deadline = time.monotonic() + SUMMARY_BUDGET
+    deadline = time.monotonic() + (SUMMARY_BUDGET if budget is None else budget)
     groups: dict = {}
     errors: dict = {}
     catalogue_error = None   # si el catálogo falla, no se vuelve a pedir por cada parcela

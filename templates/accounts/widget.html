@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static_versioned %}
+
+{% block title %}Widget del iPhone · AgroGest{% endblock %}
+{% block header %}Widget del iPhone{% endblock %}
+{% block sub_header %}Tus tratamientos, productos y el tiempo en la pantalla de inicio{% endblock %}
+
+{% block content %}
+<div class="tf">
+    <div class="tf-layout">
+        <div class="tf-main">
+
+            <section aria-labelledby="w_step1" class="tf-card">
+                <h2 class="tf-h2" id="w_step1">1. Instala Scriptable</h2>
+                <p class="m-0">Es una app gratuita que dibuja widgets a partir de un script. AgroGest le da los datos.</p>
+                <a class="tf-btn tf-btn--sec" href="https://apps.apple.com/es/app/scriptable/id1405459188" rel="noopener" target="_blank">
+                    <i aria-hidden="true" class="fas fa-arrow-up-right-from-square"></i>Abrir en el App Store
+                </a>
+            </section>
+
+            <section aria-labelledby="w_step2" class="tf-card">
+                <h2 class="tf-h2" id="w_step2">2. Genera tu token</h2>
+                <p class="m-0">El widget no usa tu sesión: se identifica con un token que solo sirve para leer sus datos.</p>
+                {% if new_token %}
+                <div class="tf-group">
+                    <label class="tf-lbl" for="w_token">Tu token</label>
+                    <div class="tf-inline">
+                        <input class="tf-inp" id="w_token" readonly type="text" value="{{ new_token }}">
+                        <button class="tf-btn tf-btn--primary" data-copy="w_token" type="button"><i aria-hidden="true" class="fa fa-copy"></i>Copiar</button>
+                    </div>
+                </div>
+                <p class="tf-note tf-note--warn">Cópialo ahora: por seguridad no se guarda y no se volverá a mostrar.</p>
+                {% elif token %}
+                <p class="tf-note" data-testid="token-activo">
+                    Token activo (…{{ token.hint }}), creado el {{ token.created_at|date:"j M Y" }}.
+                    {% if token.last_used_at %}Último uso: {{ token.last_used_at|date:"j M, H:i" }}.{% else %}Aún no se ha usado.{% endif %}
+                </p>
+                {% endif %}
+                <form class="tf-inline flex-wrap" method="post">
+                    {% csrf_token %}
+                    <button class="tf-btn {% if token or new_token %}tf-btn--sec{% else %}tf-btn--primary{% endif %}" name="action" type="submit" value="generate">
+                        {% if token or new_token %}Generar otro{% else %}Generar token{% endif %}
+                    </button>
+                    {% if token or new_token %}
+                    <button class="tf-btn tf-btn--danger" name="action" type="submit" value="revoke">Revocar</button>
+                    {% endif %}
+                </form>
+                {% if token or new_token %}<span class="tf-hint">Generar otro deja sin acceso al anterior.</span>{% endif %}
+            </section>
+
+            <section aria-labelledby="w_step3" class="tf-card">
+                <h2 class="tf-h2" id="w_step3">3. Copia el script en Scriptable</h2>
+                <p class="m-0">En Scriptable, pulsa <b>+</b>, pega el script y ponle de nombre «AgroGest». Ejecútalo una vez: te pedirá el token y te enseñará una vista previa de cada modo.</p>
+                <textarea aria-label="Script del widget" class="tf-inp" id="w_script" readonly rows="4">{{ script }}</textarea>
+                <div class="tf-inline flex-wrap">
+                    <button class="tf-btn tf-btn--primary" data-copy="w_script" type="button"><i aria-hidden="true" class="fa fa-copy"></i>Copiar script</button>
+                    <a class="tf-btn tf-btn--sec" href="{% url 'accounts:widget-script' %}"><i aria-hidden="true" class="fa fa-download"></i>Descargar</a>
+                </div>
+                <span class="tf-hint">La dirección de AgroGest ({{ app_url }}) ya va dentro del script; el token no.</span>
+            </section>
+
+            <section aria-labelledby="w_step4" class="tf-card">
+                <h2 class="tf-h2" id="w_step4">4. Añade el widget</h2>
+                <p class="m-0">Mantén pulsada la pantalla de inicio (o la de bloqueo), añade un widget de Scriptable del tamaño que quieras, elige el script «AgroGest» y escribe el modo en «Parameter»:</p>
+                <dl class="m-0">
+                    <dt>tratamientos</dt><dd class="tf-hint">Atrasados, próximos 7 días y los siguientes tratamientos. Es el modo si lo dejas vacío.</dd>
+                    <dt>productos</dt><dd class="tf-hint">Lo que vas a necesitar para los atrasados y los próximos 7 días.</dd>
+                    <dt>tiempo</dt><dd class="tf-hint">Horas buenas para tratar hoy y mañana, y las próximas horas en el grande.</dd>
+                    <dt>resumen</dt><dd class="tf-hint">Un poco de todo.</dd>
+                </dl>
+                <p class="tf-note">iOS decide cuándo se actualiza (normalmente cada 15–30 minutos). Al tocar el widget se abre AgroGest.</p>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static_v 'js/widget-setup.js' %}"></script>
+{% endblock %}
