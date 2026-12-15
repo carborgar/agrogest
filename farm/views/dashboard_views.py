@@ -2,7 +2,6 @@ from datetime import timedelta
 
 from django.db.models import Sum
 from django.urls import reverse
-from django.utils import timezone
 from django.views.generic import ListView
 
 from farm.field_history import field_history
@@ -88,7 +87,7 @@ class FieldDashboardView(BaseSecureViewMixin, ListView):
         context['total_area'] = round(total_area, 2) if total_area else 0
 
         # Por fechas y no por `status` (puede estar desfasado), igual que los grupos del listado
-        today = timezone.localdate()
+        today = local_today()   # el «hoy» de España, igual que el widget y Preparar productos
         soon_limit = today + timedelta(days=self.soon_days)
         upcoming_limit = today + timedelta(days=Treatment.UPCOMING_DAYS)
 

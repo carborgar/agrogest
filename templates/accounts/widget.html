@@ -36,13 +36,13 @@
                     {% if token.last_used_at %}Último uso: {{ token.last_used_at|date:"j M, H:i" }}.{% else %}Aún no se ha usado.{% endif %}
                 </p>
                 {% endif %}
-                <form class="tf-inline flex-wrap" method="post">
+                <form class="tf-inline flex-wrap" data-widget-token-form method="post">
                     {% csrf_token %}
-                    <button class="tf-btn {% if token or new_token %}tf-btn--sec{% else %}tf-btn--primary{% endif %}" name="action" type="submit" value="generate">
+                    <button class="tf-btn {% if token or new_token %}tf-btn--sec{% else %}tf-btn--primary{% endif %}" name="action" type="submit" value="generate"{% if token or new_token %} data-confirm="El token que tienes en Scriptable dejará de funcionar y tendrás que pegar el nuevo."{% endif %}>
                         {% if token or new_token %}Generar otro{% else %}Generar token{% endif %}
                     </button>
                     {% if token or new_token %}
-                    <button class="tf-btn tf-btn--danger" name="action" type="submit" value="revoke">Revocar</button>
+                    <button class="tf-btn tf-btn--danger" data-confirm="El widget dejará de actualizarse hasta que generes otro token." name="action" type="submit" value="revoke">Revocar</button>
                     {% endif %}
                 </form>
                 {% if token or new_token %}<span class="tf-hint">Generar otro deja sin acceso al anterior.</span>{% endif %}
@@ -51,11 +51,15 @@
             <section aria-labelledby="w_step3" class="tf-card">
                 <h2 class="tf-h2" id="w_step3">3. Copia el script en Scriptable</h2>
                 <p class="m-0">En Scriptable, pulsa <b>+</b>, pega el script y ponle de nombre «AgroGest». Ejecútalo una vez: te pedirá el token y te enseñará una vista previa de cada modo.</p>
+                {% if script %}
                 <textarea aria-label="Script del widget" class="tf-inp" id="w_script" readonly rows="4">{{ script }}</textarea>
                 <div class="tf-inline flex-wrap">
                     <button class="tf-btn tf-btn--primary" data-copy="w_script" type="button"><i aria-hidden="true" class="fa fa-copy"></i>Copiar script</button>
                     <a class="tf-btn tf-btn--sec" href="{% url 'accounts:widget-script' %}"><i aria-hidden="true" class="fa fa-download"></i>Descargar</a>
                 </div>
+                {% else %}
+                <p class="tf-note tf-note--warn">No se encuentra el script en esta instalación. Avisa al administrador.</p>
+                {% endif %}
                 <span class="tf-hint">La dirección de AgroGest ({{ app_url }}) ya va dentro del script; el token no.</span>
             </section>
 

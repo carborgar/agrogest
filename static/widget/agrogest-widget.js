@@ -95,7 +95,9 @@ async function askConfig() {
   if (await a.presentAlert() === -1) return false;
   const url = a.textFieldValue(0).trim().replace(/\/+$/, "");
   const token = a.textFieldValue(1).trim();
-  if (!url.startsWith("http") || !token.startsWith("agw_")) {
+  // https obligatorio (el token no debe ir sin cifrar), salvo una instalación local de pruebas
+  const local = /^http:\/\/(localhost|127\.|192\.168\.|10\.)/.test(url);
+  if (!(url.startsWith("https://") || local) || !token.startsWith("agw_")) {
     const e = new Alert();
     e.title = "Datos no válidos";
     e.message = "La dirección empieza por https:// y el token por agw_.";
@@ -331,6 +333,7 @@ function weatherError(w, wx) {
 
 function drawWeather(w, d, family) {
   const wx = d.weather;
+  w.url = d.home_url;
   if (!wx.available || wx.error || !wx.days.length) return weatherError(w, wx);
   w.url = wx.url;
   const [today, tomorrow] = wx.days;
@@ -437,21 +440,21 @@ function lockLines(mode, d) {
 function drawLock(w, mode, d, family) {
   const l = lockLines(mode, d);
   if (family === "accessoryInline") {
-    text(w, `AgroGest · ${l.line}`, 12);
+    text(w, `AgroGest · ${l.line}`, 12, Color.white());
     return;
   }
   if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     const s = vstack(w, 0);
     s.centerAlignContent();
-    text(s, l.n, 18, null, "bold").centerAlignText();
-    if (l.unit) text(s, l.unit, 9).centerAlignText();
+    text(s, l.n, 18, Color.white(), "bold").centerAlignText();
+    if (l.unit) text(s, l.unit, 9, Color.white()).centerAlignText();
     return;
   }
   const h = hstack(w, 3);
   symbol(h, "leaf.fill", 11, Color.white());
-  text(h, "AgroGest", 12, null, "bold");
-  l.rows.filter(Boolean).slice(0, 2).forEach(r => text(w, r, 12));
+  text(h, "AgroGest", 12, Color.white(), "bold");
+  l.rows.filter(Boolean).slice(0, 2).forEach(r => text(w, r, 12, Color.white()));
 }
 
 // ── Montaje ───────────────────────────────────────────────────────────
@@ -462,6 +465,7 @@ function parseMode(param) {
 }
 
 async function build(mode, family) {
+  if (family === "extraLarge") family = "large";   // widget extragrande del iPad: como el grande
   const w = new ListWidget();
   const lock = family.startsWith("accessory");
   if (!lock) {
@@ -498,7 +502,10 @@ async function main() {
     return;
   }
   // Dentro de la app: configurar y ver una vista previa de cada modo y tamaño
-  if (!Keychain.contains(KEY_TOKEN) && !(await askConfig())) return;
+  if (!Keychain.contains(KEY_TOKEN) && !(await askConfig())) {
+    Script.complete();
+    return;
+  }
   while (true) {
     const menu = new Alert();
     menu.title = "AgroGest";

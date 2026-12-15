@@ -31,19 +31,47 @@ def test_sin_token_ofrece_generarlo(client, user):
     html = client.get(URL).content.decode()
     assert 'Generar token' in html and 'Revocar' not in html
     # El script lleva la dirección de esta instalación, no el marcador
-    assert 'http://testserver' in html and '__AGROGEST_URL__' not in html
+    assert 'https://testserver' in html and '__AGROGEST_URL__' not in html
 
 
 @pytest.mark.django_db
 def test_generar_enseña_el_token_una_vez(client, user):
     client.force_login(user)
     response = client.post(URL, {'action': 'generate'})
+    # Redirige: recargar la página no genera otro token
+    assert response.status_code == 302 and response.url == URL
+    response = client.get(URL)
     raw = response.context['new_token']
     assert raw.startswith('agw_') and raw in response.content.decode()
     assert response['Cache-Control'] == 'no-store'
+    assert WidgetToken.objects.get(user=user).key_hash == WidgetToken.hash_key(raw)
     # Al volver a entrar ya no sale: solo los últimos caracteres
     html = client.get(URL).content.decode()
     assert raw not in html and f'…{raw[-4:]}' in html and 'Generar otro' in html
+
+
+@pytest.mark.django_db
+def test_regenerar_y_revocar_piden_confirmacion(client, user):
+    client.force_login(user)
+    WidgetToken.issue(user)
+    html = client.get(URL).content.decode()
+    assert html.count('data-confirm=') == 2 and 'widget-setup.js' in html
+
+
+@pytest.mark.django_db
+def test_https_fuera_de_debug(client, user, settings):
+    settings.DEBUG = False
+    client.force_login(user)
+    assert 'const BASE_URL = "https://testserver";' in client.get(URL + 'AgroGest.js').content.decode()
+
+
+@pytest.mark.django_db
+def test_sin_fichero_del_script_no_da_500(client, user):
+    from unittest.mock import patch
+    client.force_login(user)
+    with patch('accounts.views.WIDGET_SCRIPT', 'widget/no-existe.js'):
+        assert 'No se encuentra el script' in client.get(URL).content.decode()
+        assert client.get(URL + 'AgroGest.js').status_code == 404
 
 
 @pytest.mark.django_db
@@ -68,7 +96,7 @@ def test_descarga_del_script(client, user):
     response = client.get(URL + 'AgroGest.js')
     body = response.content.decode()
     assert response['Content-Disposition'] == 'attachment; filename="AgroGest.js"'
-    assert 'const BASE_URL = "http://testserver";' in body
+    assert 'const BASE_URL = "https://testserver";' in body   # los tests van con DEBUG=False
     assert 'agw_' in body and 'Keychain' in body   # el token se pide en el iPhone, no va en el script
 
 

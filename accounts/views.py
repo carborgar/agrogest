@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
-from django.http import HttpResponse
+from django.conf import settings
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -97,29 +98,52 @@ WIDGET_SCRIPT = 'widget/agrogest-widget.js'
 WIDGET_URL_PLACEHOLDER = '__AGROGEST_URL__'
 
 
-def _widget_script(request) -> str:
-    """El script de Scriptable con la dirección de esta instalación ya puesta (sin el token)."""
+def _app_url(request) -> str:
+    """Dirección de esta instalación. Fuera de DEBUG siempre https: detrás del proxy del despliegue
+    la petición puede llegar como http, y el token no debe viajar sin cifrar."""
+    url = request.build_absolute_uri('/').rstrip('/')
+    if not settings.DEBUG and url.startswith('http://'):
+        url = 'https://' + url[len('http://'):]
+    return url
+
+
+def _widget_script(request) -> str | None:
+    """El script de Scriptable con la dirección de esta instalación ya puesta (sin el token).
+
+    None si el fichero no está en el despliegue (la pantalla lo avisa en vez de dar un 500).
+    """
     from django.contrib.staticfiles import finders
 
-    path = finders.find(WIDGET_SCRIPT)
-    with open(path, encoding='utf-8') as fh:
-        source = fh.read()
-    return source.replace(WIDGET_URL_PLACEHOLDER, request.build_absolute_uri('/').rstrip('/'))
+    path = finders.find(WIDGET_SCRIPT) or settings.BASE_DIR / 'static' / WIDGET_SCRIPT
+    try:
+        with open(path, encoding='utf-8') as fh:
+            source = fh.read()
+    except OSError:
+        return None
+    return source.replace(WIDGET_URL_PLACEHOLDER, _app_url(request))
 
 
 class WidgetSetupView(LoginRequiredMixin, TemplateView):
     """Generar o revocar el token del widget y copiar el script.
 
-    El token en claro solo se enseña en la respuesta del POST que lo crea (no se guarda), así que
-    esa respuesta no se cachea. Generar otro invalida el anterior.
+    El token en claro no se guarda en la base de datos: tras generarlo se pasa por la sesión,
+    se redirige (recargar no genera otro) y el GET lo saca con `pop`, así que se ve una sola vez.
+    Esa página no se cachea. Generar otro invalida el anterior.
     """
+    SESSION_KEY = 'widget_new_token'
+
+    def get(self, request, *args, **kwargs):
+        new_token = request.session.pop(self.SESSION_KEY, None)
+        response = self.render_to_response(self.get_context_data(new_token=new_token))
+        response['Cache-Control'] = 'no-store'
+        return response
     template_name = 'accounts/widget.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['token'] = WidgetToken.objects.filter(user=self.request.user).first()
         context['script'] = _widget_script(self.request)
-        context['app_url'] = self.request.build_absolute_uri('/').rstrip('/')
+        context['app_url'] = _app_url(self.request)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -130,15 +154,16 @@ class WidgetSetupView(LoginRequiredMixin, TemplateView):
             return redirect('accounts:widget-setup')
         if action != 'generate':
             return redirect('accounts:widget-setup')
-        raw = WidgetToken.issue(request.user)
-        response = self.render_to_response(self.get_context_data(new_token=raw))
-        response['Cache-Control'] = 'no-store'
-        return response
+        request.session[self.SESSION_KEY] = WidgetToken.issue(request.user)
+        return redirect('accounts:widget-setup')
 
 
 @login_required
 def widget_script(request):
     """Descarga del script (`AgroGest.js`) para abrirlo con Scriptable desde Archivos."""
-    response = HttpResponse(_widget_script(request), content_type='text/javascript; charset=utf-8')
+    script = _widget_script(request)
+    if script is None:
+        raise Http404('No se encuentra el script del widget.')
+    response = HttpResponse(script, content_type='text/javascript; charset=utf-8')
     response['Content-Disposition'] = 'attachment; filename="AgroGest.js"'
     return response

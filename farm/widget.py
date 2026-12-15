@@ -10,10 +10,10 @@ El widget pide solo las secciones que pinta (`sections`): el tiempo puede tardar
 from datetime import timedelta
 
 from django.urls import reverse
-from django.utils import timezone
 
 from farm.models import Field, Treatment
 from farm.services import get_shopping_list
+from farm.timeutils import local_now, local_today
 from farm.views.dashboard_views import FieldDashboardView
 from weather.availability import forecast_available
 
@@ -68,7 +68,7 @@ def _treatments(request, fields, today):
             'days': (t.date - today).days,   # negativo: días de retraso
             'group': _group(t.date, today, soon_limit),
             'field': t.field.name,
-            'area': _num(t.applied_area or t.field.area),
+            'area': _num(t.effective_area),
             'products': products,
             'loads': _loads(t),
             'url': request.build_absolute_uri(reverse('treatment-detail', args=[t.id])),
@@ -76,7 +76,7 @@ def _treatments(request, fields, today):
     recent = (
         Treatment.objects.filter(field__in=fields, finish_date__gte=today - timedelta(days=7),
                                  finish_date__lte=today)
-        .select_related('field').order_by('-finish_date', '-update_timestamp')[:RECENT_LIMIT]
+        .select_related('field').order_by('-finish_date', '-update_timestamp', 'name')[:RECENT_LIMIT]
     )
     list_url = reverse('treatment-list')
     return {
@@ -166,7 +166,7 @@ def _weather(request, fields):
         reason = summary['errors'][0]['reason'] if summary['errors'] else 'Sin previsión'
         return {'available': True, 'error': reason}
     muni = munis[0]   # el de más parcelas (ya vienen ordenados así)
-    now = timezone.localtime()
+    now = local_now()   # AEMET da las horas en hora de España; TIME_ZONE es UTC
     days = [_day(d, now) for d in muni['daily'] if d['date'] >= now.date().isoformat()][:2]
     return {
         'available': True,
@@ -183,10 +183,10 @@ def _weather(request, fields):
 def build_payload(request, sections=SECTIONS):
     """JSON del widget con las secciones pedidas (`treatments`, `products`, `weather`)."""
     fields = Field.ownership_objects.get_queryset_for_user(request.user)
-    today = timezone.localdate()
+    today = local_today()
     payload = {
         'version': 1,
-        'generated_at': timezone.localtime().isoformat(),
+        'generated_at': local_now().isoformat(),
         'user': request.user.first_name or request.user.username,
         'home_url': request.build_absolute_uri(reverse('field_list')),
     }

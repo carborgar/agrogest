@@ -203,8 +203,8 @@ class TestWeather:
     def test_ventanas_de_hoy_y_manana(self, setup):
         client, org, user, raw, field, machine = setup
         FieldFactory(organization=org, geometry=GEOMETRY)
-        from django.utils import timezone
-        now = timezone.localtime()
+        from farm.timeutils import local_now
+        now = local_now()
         today, tomorrow = now.date().isoformat(), (now.date() + timedelta(days=1)).isoformat()
         summary = {'municipalities': [{
             'name': 'Alcalá del Río', 'fields': [{'id': 1, 'name': 'x'}], 'updated_at': now.isoformat(), 'stale': False,
@@ -247,3 +247,34 @@ def test_sin_horas_con_datos_no_afirma_nada():
     now = timezone.localtime()
     day = {'date': (now.date() + timedelta(days=1)).isoformat(), 'hours': [{'hour': '10:00', 'level': None}]}
     assert _day(day, now)['windows'] is None
+
+
+def test_local_now_es_hora_de_espana():
+    """TIME_ZONE es UTC: a las 23:30 UTC de invierno en España ya es el día siguiente."""
+    from datetime import datetime, timezone as dt_tz
+
+    from farm.timeutils import local_now, local_today
+    with patch('django.utils.timezone.now', return_value=datetime(2026, 12, 15, 23, 30, tzinfo=dt_tz.utc)):
+        now = local_now()
+        assert (now.date().isoformat(), now.hour) == ('2026-12-16', 0)
+        assert local_today().isoformat() == '2026-12-16'
+
+
+@pytest.mark.django_db
+def test_horas_de_hoy_en_hora_de_espana(setup):
+    """A las 08:30 UTC (09:30 en España) no se cuentan las 8 como horas que quedan."""
+    from datetime import datetime, timezone as dt_tz
+    from zoneinfo import ZoneInfo
+
+    client, org, user, raw, field, machine = setup
+    FieldFactory(organization=org, geometry=GEOMETRY)
+    now = datetime(2026, 12, 15, 8, 30, tzinfo=dt_tz.utc).astimezone(ZoneInfo('Europe/Madrid'))
+    day = now.date().isoformat()
+    summary = {'municipalities': [{
+        'name': 'Alcalá del Río', 'fields': [{'id': 1, 'name': 'x'}], 'updated_at': now.isoformat(), 'stale': False,
+        'daily': [{'date': day, 'hours': [_hour(day, h, 'ok') for h in range(8, 13)]}]}], 'errors': []}
+    with patch('weather.availability.is_enabled', return_value=True), override_settings(AEMET_API_KEY='k'), \
+            patch('weather.services.get_weather_summary', return_value=summary), \
+            patch('farm.widget.local_now', return_value=now):
+        wx = _get(client, raw, sections='weather').json()['weather']
+    assert wx['days'][0]['windows'] == [{'from': 9, 'to': 13}]
