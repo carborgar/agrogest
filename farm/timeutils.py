@@ -1,9 +1,22 @@
 """Fechas «de campo»: el «hoy» que ven los usuarios, que no es el de UTC."""
-from datetime import date
+from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 from django.utils import timezone
+
+
+def _farm_tz():
+    try:
+        return ZoneInfo(getattr(settings, 'FARM_TIME_ZONE', 'Europe/Madrid'))
+    except ZoneInfoNotFoundError:
+        return None
+
+
+def local_now() -> datetime:
+    """Fecha y hora en la zona de las explotaciones (las horas de AEMET son de España, no UTC)."""
+    tz = _farm_tz()
+    return timezone.now().astimezone(tz) if tz else timezone.localtime()
 
 
 def local_today() -> date:

@@ -35,6 +35,7 @@
                 </a>
             </li>
             <li><a class="dropdown-item" href="{% url 'accounts:notification-preferences' %}"><i aria-hidden="true" class="fas fa-sliders"></i>Preferencias</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:widget-setup' %}"><i aria-hidden="true" class="fas fa-mobile-screen"></i>Widget del iPhone</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>
                 <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}
@@ -83,6 +84,9 @@
             </a>
             <a class="ag-cell" href="{% url 'accounts:notification-preferences' %}">
                 <i aria-hidden="true" class="fas fa-sliders fa-fw ag-cell-ic"></i><span class="ag-cell-k">Preferencias</span><i aria-hidden="true" class="fa fa-chevron-right ag-chev"></i>
+            </a>
+            <a class="ag-cell" href="{% url 'accounts:widget-setup' %}">
+                <i aria-hidden="true" class="fas fa-mobile-screen fa-fw ag-cell-ic"></i><span class="ag-cell-k">Widget del iPhone</span><i aria-hidden="true" class="fa fa-chevron-right ag-chev"></i>
             </a>
             <div class="ag-cell">
                 <span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>

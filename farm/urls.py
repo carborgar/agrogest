@@ -98,6 +98,7 @@ urlpatterns = [
     path('api/treatments/<int:treatment_id>/', api_views.treatment_detail, name='api-treatment-detail'),
     path('api/treatments/<int:treatment_id>/move/', api_views.move_treatment, name='api-treatment-move'),
     path('api/field-costs-data/', api_views.field_costs_data, name='api-field-costs-data'),
+    path('api/widget/', api_views.widget_data, name='api-widget'),
 
     # Estadísticas anuales
     path('estadisticas/', YearlyStatsView.as_view(), name='yearly-stats'),

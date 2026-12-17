@@ -11,6 +11,8 @@ urlpatterns = [
 
     path('preferencias/notificaciones/', views.NotificationPreferencesView.as_view(), name='notification-preferences'),
     path('notificaciones/', views.NotificationInboxView.as_view(), name='notification-inbox'),
+    path('widget/', views.WidgetSetupView.as_view(), name='widget-setup'),
+    path('widget/AgroGest.js', views.widget_script, name='widget-script'),
 
     # Recuperación de contraseña
     path('password-reset/', auth_views.PasswordResetView.as_view(

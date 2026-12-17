@@ -1,3 +1,6 @@
+import hashlib
+import secrets
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
@@ -137,3 +140,43 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.get_action_display()} de {self.model_name} {self.object_id} por {self.user}"
+
+
+class WidgetToken(models.Model):
+    """
+    Token personal para que el widget del iPhone (Scriptable) lea `/api/widget/`.
+
+    Scriptable no comparte la sesión del navegador, así que necesita su propia credencial.
+    Solo se guarda el hash (SHA-256): el token se enseña una vez al crearlo y, si se filtra la
+    base de datos, no sirve. Uno por usuario: generar otro sustituye al anterior.
+    Solo da acceso de lectura a la API del widget, nunca al resto de la app.
+    """
+    PREFIX = 'agw_'
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='widget_token')
+    key_hash = models.CharField(max_length=64, unique=True)
+    # Últimos caracteres, para reconocer qué token está activo sin guardarlo entero
+    hint = models.CharField(max_length=8)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Token del widget'
+        verbose_name_plural = 'Tokens del widget'
+
+    def __str__(self):
+        return f'Token del widget de {self.user} (…{self.hint})'
+
+    @staticmethod
+    def hash_key(raw: str) -> str:
+        return hashlib.sha256(raw.encode()).hexdigest()
+
+    @classmethod
+    def issue(cls, user) -> str:
+        """Crea (o sustituye) el token del usuario y devuelve el valor en claro, que no se guarda."""
+        raw = cls.PREFIX + secrets.token_urlsafe(32)
+        cls.objects.update_or_create(
+            user=user,
+            defaults={'key_hash': cls.hash_key(raw), 'hint': raw[-4:], 'last_used_at': None},
+        )
+        return raw
