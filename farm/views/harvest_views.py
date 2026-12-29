@@ -23,6 +23,39 @@ def _safe_date(value):
         return None
 
 
+def _variety_groups(field_groups):
+    """Desglose por variedad (el «Cultivo» de la parcela, una por parcela) a partir del de parcelas.
+
+    Se agrupa sin distinguir mayúsculas ni espacios («NAVELINA» y «Navelina » son la misma). El kg/ha
+    usa solo las parcelas con superficie, para que una sin superficie no lo infle, y el €/kg solo los
+    kilos con precio.
+    """
+    groups = {}
+    for g in field_groups:
+        name = ' '.join((g['crop'] or '').split())
+        key = name.casefold()
+        v = groups.setdefault(key, {
+            # «NAVELINA», «navelina» → «Navelina»; un nombre con mayúsculas y minúsculas, tal cual
+            'name': (name.capitalize() if name.isupper() or name.islower() else name) or 'Sin variedad',
+            'fields': 0, 'area': Decimal('0'), 'total_kg': Decimal('0'), 'area_kg': Decimal('0'),
+            'income': Decimal('0'), 'priced_kg': Decimal('0'),
+        })
+        v['fields'] += 1
+        v['total_kg'] += g['total_kg']
+        v['income'] += g['income']
+        v['priced_kg'] += g['priced_kg']
+        if g['area'] > 0:
+            v['area'] += g['area']
+            v['area_kg'] += g['total_kg']
+    result = []
+    for v in groups.values():
+        v['kg_per_ha'] = v['area_kg'] / v['area'] if v['area'] > 0 else None
+        v['price'] = v['income'] / v['priced_kg'] if v['priced_kg'] > 0 else None
+        v['unpriced'] = v['priced_kg'] < v['total_kg']
+        result.append(v)
+    return sorted(result, key=lambda v: (-v['total_kg'], v['name'].casefold()))
+
+
 class BaseSecureHarvestMixin(OwnershipRequiredMixin, QuerysetFilterMixin, AuditableMixin):
     pass
 
@@ -136,27 +169,37 @@ class HarvestSummaryView(BaseSecureHarvestMixin, TemplateView):
             .aggregate(income=Sum(income_expr))['income'] or Decimal('0')
 
         # Desglose por parcela: kg, kg/ha (con la superficie de la parcela) e ingresos
+        priced = Q(sale_price_per_kg__isnull=False, price_pending=False)
         grouped = (
-            qs.values('field_id', 'field__name', 'field__area')
-            .annotate(total_kg=Sum('amount'), income_sum=Sum(income_expr))
+            qs.values('field_id', 'field__name', 'field__area', 'field__crop')
+            .annotate(total_kg=Sum('amount'), income_sum=Sum(income_expr, filter=priced),
+                      priced_kg=Sum('amount', filter=priced))
             .order_by('field__name')
         )
         field_groups = []
         total_area = Decimal('0')
+        area_kg = Decimal('0')  # kilos de parcelas con superficie: una sin superficie no infla el kg/ha
         for g in grouped:
             area = Decimal(str(g['field__area'] or 0))
             total = Decimal(str(g['total_kg'] or 0))
             field_groups.append({
                 'field_id': g['field_id'],
                 'name': g['field__name'],
+                'crop': g['field__crop'],
                 'area': area,
                 'total_kg': total,
                 'kg_per_ha': total / area if area > 0 else None,
                 'income': Decimal(str(g['income_sum'] or 0)),
+                'priced_kg': Decimal(str(g['priced_kg'] or 0)),
             })
             if area > 0:
                 total_area += area
-        kg_per_ha_overall = Decimal(str(total_kg)) / total_area if total_area > 0 else None
+                area_kg += total
+        kg_per_ha_overall = area_kg / total_area if total_area > 0 else None
+        variety_groups = _variety_groups(field_groups)
+        # «Por variedad» solo cuando aporta algo: con una sola variedad, o con una parcela por variedad,
+        # repetiría «Por parcela»
+        show_varieties = 1 < len(variety_groups) < len(field_groups)
 
         # Registros: paginación en servidor (los totales salen de toda la consulta, no de la página)
         page_obj = Paginator(qs.order_by('-date', '-id'), self.paginate_by).get_page(get.get('page'))
@@ -187,6 +230,8 @@ class HarvestSummaryView(BaseSecureHarvestMixin, TemplateView):
             'selected_field_ids': field_ids,
             'single_field_selected': len(field_ids) == 1,
             'field_groups': field_groups,
+            'variety_groups': variety_groups,
+            'show_varieties': show_varieties,
             'search_query': q,
             'active_date_from': date_from,
             'active_date_to': date_to,

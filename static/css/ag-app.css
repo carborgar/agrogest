@@ -224,6 +224,7 @@ a.filter-active-chip:hover { background: var(--red-bg); color: var(--red); }
 .dt-list-cost { flex: none; text-align: right; }
 .dt-list-cost b { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .dt-list-cost span { display: block; font-size: .78rem; color: var(--ink3); }
+.dt-list-cost .dt-list-warn { color: var(--orange); }
 .dt-total { display: flex; align-items: baseline; justify-content: space-between; padding: .9rem 1rem; background: var(--surface2); font-weight: 600; }
 .dt-total b { display: block; font: 700 1.5rem var(--f-r); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .dt-total small { display: block; font-size: .78rem; font-weight: 400; color: var(--ink3); }

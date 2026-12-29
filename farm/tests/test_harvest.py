@@ -28,8 +28,8 @@ def logged(client, user):
     return client
 
 
-def make_field(org, name='Cartuja', area='2.5'):
-    return Field.objects.create(name=name, area=Decimal(area), crop='olivo', planting_year=2010, organization=org)
+def make_field(org, name='Cartuja', area='2.5', crop='olivo'):
+    return Field.objects.create(name=name, area=Decimal(area), crop=crop, planting_year=2010, organization=org)
 
 
 def make_harvest(org, field, day, amount, price=None, pending=False, notes=''):
@@ -159,6 +159,105 @@ def test_summary_calculates_totals(logged, org):
     assert resp.context['harvest_count'] == 3
     (group,) = resp.context['field_groups']
     assert group['total_kg'] == 3000 and group['kg_per_ha'] == Decimal('3000') and group['income'] == Decimal('1400')
+
+
+def test_summary_groups_by_variety_ignoring_case_and_spaces(logged, org):
+    a = make_field(org, 'A', area='2', crop='NAVELINA')
+    b = make_field(org, 'B', area='3', crop=' navelina ')
+    c = make_field(org, 'C', area='1', crop='Nadorcott')
+    make_harvest(org, a, f'{YEAR}-01-10', 2000, Decimal('0.50'))
+    make_harvest(org, b, f'{YEAR}-01-11', 3000, Decimal('0.30'))
+    make_harvest(org, c, f'{YEAR}-02-01', 500, None, pending=True)
+
+    resp = summary(logged)
+    groups = {v['name']: v for v in resp.context['variety_groups']}
+
+    assert list(groups) == ['Navelina', 'Nadorcott']               # de más a menos kilos
+    nav = groups['Navelina']
+    assert nav['fields'] == 2 and nav['area'] == 5
+    assert nav['total_kg'] == 5000 and nav['kg_per_ha'] == 1000
+    assert nav['income'] == Decimal('1900') and nav['price'] == Decimal('0.38')
+    assert not nav['unpriced']
+    nad = groups['Nadorcott']
+    assert nad['price'] is None and nad['unpriced']
+    assert resp.context['show_varieties']
+    html = resp.content.decode()
+    assert 'Por variedad' in html and '0,38 €/kg' in html and 'sin precio' in html
+
+
+def test_variety_with_some_kilos_without_price(logged, org):
+    a = make_field(org, 'A', area='1', crop='Leanri')
+    b = make_field(org, 'B', area='1', crop='Leanri')
+    make_field(org, 'C', area='1', crop='Nadorcott')
+    make_harvest(org, a, f'{YEAR}-01-10', 1000, Decimal('0.50'))
+    make_harvest(org, b, f'{YEAR}-01-10', 1000, None, pending=True)
+    make_harvest(org, Field.objects.get(name='C'), f'{YEAR}-01-10', 100, Decimal('1'))
+
+    resp = summary(logged)
+    leanri = next(v for v in resp.context['variety_groups'] if v['name'] == 'Leanri')
+
+    assert leanri['price'] == Decimal('0.5') and leanri['unpriced']
+    assert 'parte sin precio' in resp.content.decode()
+
+
+def test_income_ignores_price_marked_pending_even_with_old_price(logged, org):
+    """Datos antiguos o importados: precio puesto y «pendiente» marcado (save() lo borraría)."""
+    a = make_field(org, 'A', area='1', crop='Leanri')
+    h = make_harvest(org, a, f'{YEAR}-01-10', 500, Decimal('1'))
+    Harvest.objects.filter(pk=h.pk).update(price_pending=True)
+    make_harvest(org, a, f'{YEAR}-01-11', 500, Decimal('0.80'))
+
+    resp = summary(logged)
+
+    assert resp.context['income'] == 400
+    assert resp.context['field_groups'][0]['income'] == 400
+    assert _variety_price(resp) == Decimal('0.8')
+
+
+def _variety_price(resp):
+    from farm.views.harvest_views import _variety_groups
+    return _variety_groups(resp.context['field_groups'])[0]['price']
+
+
+def test_variety_block_hidden_when_it_would_repeat_by_field(logged, org):
+    make_harvest(org, make_field(org, 'A', crop='Leanri'), f'{YEAR}-01-10', 100)
+    make_harvest(org, make_field(org, 'B', crop='Nadorcott'), f'{YEAR}-01-10', 100)
+
+    resp = summary(logged)
+
+    assert not resp.context['show_varieties']                       # una parcela por variedad
+    assert 'Por variedad' not in resp.content.decode()
+
+
+def test_variety_kg_per_ha_ignores_fields_without_area(logged, org):
+    make_harvest(org, make_field(org, 'A', area='2', crop='Leanri'), f'{YEAR}-01-10', 2000)
+    make_harvest(org, make_field(org, 'Z', area='0', crop='Leanri'), f'{YEAR}-01-10', 8000)
+
+    resp = summary(logged)
+    (v,) = resp.context['variety_groups']
+
+    assert v['total_kg'] == 10000 and v['kg_per_ha'] == 1000 and v['area'] == 2
+    assert resp.context['kg_per_ha_overall'] == 1000                  # la cabecera cuadra con la variedad
+
+
+def test_variety_block_follows_filters_and_hides_with_single_field(logged, org):
+    a = make_field(org, 'A', crop='Leanri')
+    b = make_field(org, 'B', crop='Nadorcott')
+    make_harvest(org, a, f'{YEAR}-01-10', 100)
+    make_harvest(org, b, f'{YEAR - 1}-01-10', 100)
+
+    assert [v['name'] for v in summary(logged).context['variety_groups']] == ['Leanri']
+    resp = summary(logged, field=[a.id])
+    assert 'Por variedad' not in resp.content.decode()
+
+
+def test_variety_block_only_counts_own_organization(logged, org):
+    from accounts.models import Organization
+    other = Organization.objects.create(name='Otra')
+    make_harvest(other, make_field(other, 'Ajena', crop='Ajena'), f'{YEAR}-01-10', 999)
+    make_harvest(org, make_field(org, 'A', crop='Leanri'), f'{YEAR}-01-10', 100)
+
+    assert [v['name'] for v in summary(logged).context['variety_groups']] == ['Leanri']
 
 
 def test_summary_defaults_to_current_year_and_todos_shows_all(logged, org):

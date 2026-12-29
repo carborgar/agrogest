@@ -119,9 +119,33 @@
 
 <div class="row g-3">
 
-    {# Desglose por parcela: oculto si solo hay una parcela seleccionada #}
+    {# Desglose por variedad y por parcela: ocultos si solo hay una parcela seleccionada #}
     {% if not single_field_selected %}
-    <div class="col-12 col-xl-4">
+    <div class="col-12 col-xl-4 vstack gap-3">
+        {% if show_varieties %}
+        <section class="card card-flat" aria-labelledby="hvByVarietyTitle">
+            <div class="dt-card-head">
+                <h2 class="dt-card-title" id="hvByVarietyTitle">Por variedad</h2>
+                <span class="dt-card-hint">{{ variety_groups|length }} variedad{{ variety_groups|length|pluralize:"es" }}</span>
+            </div>
+            <ul class="dt-list">
+                {% for v in variety_groups %}
+                <li>
+                    <div class="dt-list-main">
+                        <b class="text-truncate">{{ v.name }}</b>
+                        <span>{{ v.fields }} parcela{{ v.fields|pluralize }} · {{ v.area|floatformat:"-2g" }} ha{% if v.kg_per_ha %} · {{ v.kg_per_ha|floatformat:"0g" }} kg/ha{% endif %}</span>
+                    </div>
+                    <div class="dt-list-cost">
+                        <b>{{ v.total_kg|floatformat:"0g" }} kg</b>
+                        {% if v.price is not None %}<span>{{ v.income|floatformat:"2g" }} € · {{ v.price|floatformat:"2g" }} €/kg</span>{% endif %}
+                        {% if v.unpriced %}<span class="dt-list-warn">{% if v.price is not None %}parte sin precio{% else %}sin precio{% endif %}</span>{% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
         <section class="card card-flat" aria-labelledby="hvByFieldTitle">
             <div class="dt-card-head">
                 <h2 class="dt-card-title" id="hvByFieldTitle">Por parcela</h2>
