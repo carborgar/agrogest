@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -375,11 +376,18 @@ class TestDashboardHero:
 @pytest.mark.django_db
 class TestDashboardLayout:
 
-    def test_layout_variants(self, setup):
+    def test_layout_columns(self, setup):
+        """Dos columnas independientes: el bloque oscuro no comparte fila con el tiempo (lo cortaba al plegarse)."""
         client, org, field, machine = setup
-        html = _get(client).content.decode()
-        assert 'hm-layout hm-layout--no-hero hm-layout--no-wx' in html   # sin trabajo ni tiempo
+
+        def columns():
+            html = _get(client).content.decode()
+            return [re.findall(r'class="hm-a-(\w+)"', col) for col in html.split('<div class="hm-col">')[1:]]
+
+        assert columns() == [['todo'], ['prod', 'done']]   # sin trabajo ni tiempo
 
         _spray(org, field, machine, date=_days(-1))
-        html = _get(client).content.decode()
-        assert 'class="hm-layout hm-layout--no-wx"' in html
+        assert columns() == [['hero', 'todo'], ['prod', 'done']]
+
+        with patch('farm.views.dashboard_views.forecast_available', return_value=True):
+            assert columns() == [['hero', 'todo'], ['prod', 'wx', 'done']]

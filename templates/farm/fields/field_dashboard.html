@@ -28,10 +28,11 @@
 {% comment %}
 Orden por importancia (el del HTML, que es el de móvil y el del lector de pantalla): 1) atrasados o lo
 siguiente, 2) Qué toca, 3) producto que vas a necesitar, 4) tiempo, 5) hecho últimamente.
-Escritorio, en filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; las tarjetas de
-una fila terminan a la misma altura.
+Escritorio, en dos columnas independientes: [bloque oscuro + Qué toca] y [tiempo + producto + hecho]; así
+el alto de una tarjeta no depende de la de al lado.
 {% endcomment %}
-<div class="hm-layout{% if not hero_first %} hm-layout--no-hero{% endif %}{% if not show_weather %} hm-layout--no-wx{% endif %}">
+<div class="hm-layout">
+    <div class="hm-col">
     {% if hero_first %}
     <div class="hm-a-hero">{% include "farm/fields/_dashboard_hero.html" %}</div>
     {% endif %}
@@ -75,7 +76,9 @@ una fila terminan a la misma altura.
             {% endif %}
         </section>
     </div>
+    </div>
 
+    <div class="hm-col">
     {# ── Producto ── #}
     <div class="hm-a-prod">
 
@@ -149,6 +152,7 @@ una fila terminan a la misma altura.
             <div class="hm-group-empty">Nada finalizado en los últimos {{ recent_days }} días.</div>
             {% endfor %}
         </section>
+    </div>
     </div>
 </div>
 

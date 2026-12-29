@@ -557,27 +557,22 @@ textarea.tf-inp { height: auto; min-height: 88px; padding: 10px 12px; resize: ve
 .hm-chip-count--1 { --dc: #FF9F0A; }
 .hm-chip-count--2, .hm-chip-count--none { --dc: #AEAEB2; }
 
-/* Inicio: en móvil, apilado por importancia (atrasados/siguiente, Qué toca, tiempo, producto, hecho);
-   en escritorio, filas alineadas. */
+/* Inicio: en móvil, apilado por importancia (atrasados/siguiente, Qué toca, producto, tiempo, hecho);
+   en escritorio, dos columnas independientes (.hm-col, que en móvil no pinta caja). */
 .hm-layout { display: flex; flex-direction: column; gap: 1.5rem; }
+.hm-col { display: contents; }
 /* Cabecera del tiempo: «El Tiempo» en la misma línea que el título */
 .hm-weather .dt-card-head { flex-wrap: nowrap; align-items: flex-start; }
 .hm-weather .dt-card-head > div { min-width: 0; }
 .hm-weather .dt-card-head > a { flex: none; }
 @media (min-width: 1200px) {
-    /* Filas alineadas: [bloque oscuro | tiempo] y [Qué toca | producto + hecho]; cada fila acaba a la misma altura.
-       «Qué toca» ocupa las filas 2 y 3; hecho, en la 3 (1fr), se estira hasta su final. */
-    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "hero wx" "todo prod" "todo done"; }
-    .hm-layout--no-hero { grid-template-areas: "todo wx" "todo prod" "todo done"; }
-    .hm-layout--no-wx { grid-template-rows: auto auto 1fr; grid-template-areas: "hero prod" "todo prod" "todo done"; }
-    .hm-layout--no-hero.hm-layout--no-wx { grid-template-rows: auto 1fr; grid-template-areas: "todo prod" "todo done"; }
-    .hm-a-hero { grid-area: hero; } .hm-a-todo { grid-area: todo; } .hm-a-wx { grid-area: wx; } .hm-a-prod { grid-area: prod; } .hm-a-done { grid-area: done; }
-    .hm-a-hero, .hm-a-todo, .hm-a-wx, .hm-a-prod, .hm-a-done { display: flex; flex-direction: column; min-width: 0; }
-    .hm-a-hero > .ag-hero, .hm-a-todo > .card, .hm-a-wx > .hm-weather, .hm-a-done > .card { flex: 1; }
-    .hm-a-hero .ag-hero-act { margin-top: auto; }
-    /* El tiempo no marca el alto de la primera fila (manda el bloque oscuro): si crece, hace scroll dentro */
-    .hm-layout:not(.hm-layout--no-hero) .hm-a-wx { contain: size; }
-    .hm-layout:not(.hm-layout--no-hero) .hm-a-wx > .hm-weather { min-height: 0; overflow-y: auto; border-radius: var(--r-card); }
+    /* Cada tarjeta mide lo que ocupa: plegar los atrasados no corta el tiempo ni desplegarlos lo estira.
+       Solo crece la última de cada columna, para que las dos acaben a la misma altura. */
+    .hm-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
+    .hm-col { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+    .hm-a-wx { order: -1; }
+    .hm-a-todo, .hm-a-done { flex: 1; display: flex; flex-direction: column; }
+    .hm-a-todo > .card, .hm-a-done > .card { flex: 1; }
     /* En la columna estrecha, los nombres se parten en dos líneas en vez de cortarse */
     .hm-a-prod .hm-prod-name b, .hm-a-done .hm-done .text-truncate { white-space: normal; }
 }
